@@ -3,7 +3,7 @@
 Read `PROJECT_STATE.md`, `docs/plan.md`, and the current assessment before work.
 GitLab is deployed with private HTTPS/SSH; owner login/password change is complete. Read
 `docs/gitlab-deployment.md` and the private Homelab GitLab runbook before resuming.
-A scoped mirror pilot is running; read `docs/mirroring.md` before changing scope.
+All 45 approved mirrors are enabled; read `docs/mirroring.md` before changing scope.
 The first GitHub runner is deployed; consult the
 private Homelab runbook for current infrastructure and pilot evidence.
 

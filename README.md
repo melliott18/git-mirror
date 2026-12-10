@@ -6,8 +6,8 @@ GitHub remains authoritative for mirrored repositories. GitLab-only repositories
 have no automatic outbound mirror to GitHub.
 
 Status: the first isolated GitHub runner VM is deployed for a private CI pilot.
-GitLab is deployed with private access, and the first explicit GitHub mirror
-pilot runs every five minutes. See [mirroring](docs/mirroring.md),
+GitLab is deployed with private access, and all 45 approved GitHub repositories
+are mirrored with per-repository scheduling and owner-email failure alerts. See [mirroring](docs/mirroring.md),
 [GitLab deployment](docs/gitlab-deployment.md) and [runner pilot](docs/runner-pilot.md).
 
 ## Start here

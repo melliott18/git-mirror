@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 
 class SyncError(Exception):
@@ -20,13 +21,17 @@ def now():
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
 
-def git(repo, *args, input=None):
+COMMAND_TIMEOUT = 120
+
+
+def git(repo, *args, input=None, binary=False):
     # All configuration and remotes are local administrator inputs. Do not load
     # global hooks, filters, credential helpers, or repository-provided code.
     env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1',
            'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_LFS_SKIP_SMUDGE': '1'}
-    p = subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-C', str(repo), *args],
-                       input=input, capture_output=True, text=True, errors="replace", env=env, timeout=120)
+    p = subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-C', str(repo), *args],
+                       input=input, capture_output=True, text=not binary,
+                       **({} if binary else {'errors': 'replace'}), env=env, timeout=COMMAND_TIMEOUT)
     if p.returncode:
         # Git stderr can contain credential-bearing URLs. Keep it out of logs.
         raise SyncError('git_' + args[0] + '_failed')
@@ -48,13 +53,21 @@ def inspect_objects(cache):
     if not ids:
         return False
     meta = git(cache, 'cat-file', '--batch-check', input='\n'.join(ids) + '\n')
-    for line in meta.splitlines():
-        oid, kind, size = line.split()
-        if kind == 'blob' and int(size) <= 1024:
-            blob = git(cache, 'cat-file', 'blob', oid)
-            if blob.startswith('version https://git-lfs.github.com/spec/v1\n'):
-                # Fail closed until explicit LFS transport/checkout validation is
-                # implemented. Never report a pointer-only copy as a full mirror.
+    small = [line.split()[0] for line in meta.splitlines()
+             if line.split()[1] == 'blob' and int(line.split()[2]) <= 1024]
+    # Bounded batches avoid a process per blob and correctly handle binary data.
+    for offset in range(0, len(small), 256):
+        payload = ('\n'.join(small[offset:offset + 256]) + '\n').encode()
+        data = git(cache, 'cat-file', '--batch', input=payload, binary=True)
+        cursor = 0
+        for oid in small[offset:offset + 256]:
+            end = data.index(b'\n', cursor)
+            header = data[cursor:end].split()
+            if len(header) != 3 or header[0].decode() != oid or header[1] != b'blob':
+                raise SyncError('object_inspection_failed')
+            size = int(header[2]); cursor = end + 1
+            blob = data[cursor:cursor + size]; cursor += size + 1
+            if blob.startswith(b'version https://git-lfs.github.com/spec/v1'):
                 raise SyncError('lfs_requires_separate_transfer_setup')
     return any(line.endswith(' .gitmodules') for line in objects.splitlines())
 
@@ -77,6 +90,10 @@ def sync_one(item, state_root, min_free_bytes):
         status_file = state / 'status.json'
         status = json.loads(status_file.read_text()) if status_file.exists() else {}
         status.update(last_attempt=now(), status='running')
+        # Persist before fetch: a killed/OOM/timed-out unit must remain observable.
+        start_tmp = state / 'status.json.start'
+        start_tmp.write_text(json.dumps(status) + '\n'); start_tmp.replace(status_file)
+        started = time.monotonic()
         try:
             binding = {'source_id': ident, 'source': source, 'destination': dest}
             binding_file = state / 'binding.json'
@@ -120,6 +137,7 @@ def sync_one(item, state_root, min_free_bytes):
             status.update(status='failed', error=str(exc) if isinstance(exc, SyncError) else 'command_timeout')
             raise SyncError(status['error']) from None
         finally:
+            status['duration_seconds'] = round(time.monotonic() - started, 3)
             tmp = state / 'status.json.tmp'
             tmp.write_text(json.dumps(status, indent=2) + '\n')
             tmp.replace(status_file)
@@ -128,6 +146,7 @@ def sync_one(item, state_root, min_free_bytes):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', default='/etc/git-mirror/config.json')
+    parser.add_argument('--source-id', required=True)
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text())
     os.umask(0o077)
@@ -137,17 +156,27 @@ def main():
     ids = [str(x['source_id']) for x in items]
     if len(ids) != len(set(ids)):
         raise SyncError('duplicate_source_id')
-    failed = False
-    for item in items:
-        if not item.get('enabled', False):
-            continue
+    selected = [x for x in items if str(x['source_id']) == args.source_id]
+    if len(selected) != 1 or not selected[0].get('enabled', False):
+        raise SyncError('source_not_enabled')
+    item = selected[0]
+    global COMMAND_TIMEOUT
+    COMMAND_TIMEOUT = int(item.get('command_timeout_seconds', 120))
+    if not 10 <= COMMAND_TIMEOUT <= 1800:
+        raise SyncError('invalid_command_timeout')
+    with (root / 'transfer.lock').open('w') as global_lock:
+        try:
+            fcntl.flock(global_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('transfer_busy', flush=True)
+            return 75
         try:
             sync_one(item, root, config.get('min_free_bytes', 10 * 1024**3))
             print(f"source_id={item['source_id']} status=ok", flush=True)
+            return 0
         except SyncError as exc:
-            failed = True
             print(f"source_id={item['source_id']} status=failed error={exc}", flush=True)
-    return int(failed)
+            return 1
 
 
 if __name__ == '__main__':

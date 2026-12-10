@@ -1,3 +1,5 @@
+# LEGACY pilot-only rollback reference; requires the older matching worker.
+# Expanded deployment uses git-mirror-dispatch.timer and git-mirror@.service.
 [Unit]
 Description=Poll selected GitHub repositories every five minutes
 

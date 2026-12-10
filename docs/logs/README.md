@@ -7,6 +7,7 @@ identities and raw output.
 
 | Date | Record |
 | --- | --- |
+| 2026-12-09 | [All-repository mirror rollout](../mirroring-rollout-2026-12-09.md) |
 | 2026-12-09 | [Mirror expansion assessment](../mirror-expansion-2026-12-09.md) and linked private inventory |
 | 2026-10-14 | [Capacity and CI assessment](../assessment-2026-10-14.md) |
 | 2026-10-14 | [Runner pilot](../runner-pilot.md) |

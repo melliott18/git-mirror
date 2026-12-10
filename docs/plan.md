@@ -1,5 +1,12 @@
 # Git mirroring and local CI plan
 
+December 9 rollout: the owner accepted all 45 repos and the
+[full deployment](mirroring-rollout-2026-12-09.md) now uses per-repository jobs,
+bounded serial dispatch and verified owner-email failure/recovery alerts.
+All reviewed repos, including README-only projects, are enabled. Earlier
+assessment/proposal snapshots below are historical; current policy is in
+the [service runbook](mirroring.md).
+
 December 9 expansion assessment: the [completed owner inventory](mirror-expansion-2026-12-09.md)
 records 45 repos, proposed inclusion/exceptions, large imports and metadata gaps.
 No additional mirror is enabled; per-repository time budgets/health alert wiring

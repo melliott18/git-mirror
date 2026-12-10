@@ -104,9 +104,25 @@ class MirrorTest(unittest.TestCase):
         path = self.root / 'state/123/status.json'
         status = json.loads(path.read_text()); status['status'] = 'failed'
         path.write_text(json.dumps(status)); self.assertEqual(health(), 1)
-        status['status'] = 'ok'; status['last_success'] = '2000-01-01T00:00:00+00:00'
+        status['status'] = 'running'; status['last_attempt'] = mirror.now(); status['error'] = 'git_fetch_failed'
+        path.write_text(json.dumps(status)); self.assertEqual(health(), 1)
+        status['status'] = 'ok'; status['error'] = None
+        status['last_success'] = '2000-01-01T00:00:00+00:00'
         path.write_text(json.dumps(status)); self.assertEqual(health(), 1)
         path.unlink(); self.assertEqual(health(), 1)
+
+    def test_cli_only_runs_selected_repository(self):
+        config = self.root / 'selected.json'
+        config.write_text(json.dumps({'state_dir': str(self.root / 'state'), 'min_free_bytes': 0,
+            'repositories': [{**self.item, 'enabled': True},
+                             {'source_id': 456, 'enabled': True, 'source': '/missing', 'destination': '/missing'}]}))
+        command = ['python3', str(Path(__file__).parents[1] / 'scripts/mirror/sync.py'),
+                   '--config', str(config), '--source-id', '123']
+        subprocess.run(command, check=True, capture_output=True)
+        self.assertFalse((self.root / 'state/456').exists())
+        config.write_text(json.dumps({'state_dir': str(self.root / 'state'),
+            'repositories': [{**self.item, 'enabled': False}]}))
+        self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
 
     def test_low_disk_preserves_refs(self):
         self.run_sync(); before = self.refs()

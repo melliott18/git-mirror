@@ -1,5 +1,14 @@
 # Project state
 
+December 9 full rollout: all 45 owner-approved GitHub repositories are enabled
+with separate repository jobs and a serial fair scheduler. All 543 branches and
+two tags match; both large destinations passed fresh-clone integrity checks.
+Owner-email firing and resolved alerts are verified. Destinations remain private
+and CI disabled; no destructive ref updates or new VM/network grants. See the
+[rollout record](docs/mirroring-rollout-2026-12-09.md) and [service runbook](docs/mirroring.md).
+All reviewed code/docs are local commits; independent recovery and native GitLab CI
+remain separate. Earlier review/pilot snapshots follow.
+
 December 9 expansion review: all 45 owned GitHub repositories were inspected
 across reachable branch/tag history. No LFS/submodules or mandatory exclusions
 were found; nine README-only repos are optional exceptions. Two large histories
