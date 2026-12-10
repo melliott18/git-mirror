@@ -1,5 +1,26 @@
 # Project state
 
+December 9 update: Homelab verified the owner's 128 GB RAM upgrade. The October
+memory-capacity blocker below is superseded. GitLab and mirroring remain planned;
+this inspection did not provision or start services. Recommended initial GitLab
+allocation: **8 shared vCPU, 16 GiB RAM, 120 GiB expandable SSD-backed disk**.
+Retain the existing 4 GiB GitHub runner and plan a separate 4 GiB GitLab runner,
+initially one job each. The existing GitHub runner was stopped at inspection;
+its October CI success does not establish current availability.
+
+Homelab's `PROJECT_STATE.md` owns current allocations and the full host budget.
+The sibling checkout is required for local access; [Homelab](https://github.com/melliott18/homelab)
+is private. The upgrade makes GitLab plus local CI feasible without the earlier
+memory-constrained GitLab trial. Still agree finite workload limits, preserve host
+headroom, and validate CPU/I/O behavior; assigned vCPUs share physical cores.
+Independent backups, restore, private access and startup recovery remain required.
+[GitLab's current baseline](https://docs.gitlab.com/install/requirements/) is
+8 vCPU/16 GB. These recommendations are not deployed resource reservations.
+
+This update is committed locally; the matching private Homelab capacity record
+is also local on its working branch, not yet published. Existing uncommitted
+October assessment/cutover edits remain separate. Earlier dated context follows.
+
 Updated October 14, 2026, America/Los_Angeles.
 
 The owner requested a 24/7 GitLab VM on the Homelab server, one-way copies of
