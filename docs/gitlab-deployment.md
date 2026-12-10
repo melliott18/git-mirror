@@ -91,9 +91,10 @@ private deployment record. Dedicated Tailscale enrollment and owner-only
 HTTPS/SSH policy are applied. Valid HTTPS and the browser sign-in page were
 verified from the owner Mac. Authenticated HTTPS API access and a fresh Git SSH
 clone passed through the private hostname after a Tailscale daemon restart;
-temporary test credentials were revoked. Owner first login and initial password
-change are still pending. Follow the private runbook for the URL and protected credential
-location; no credentials or private host addresses belong in this repository.
+temporary test credentials were revoked. On December 9 the owner reported skipping optional onboarding and
+changing the root password, completing deployment acceptance (homelab#51).
+This is owner-reported completion; the new password was not collected. Follow
+the private runbook for access; credentials and private host addresses stay private.
 Physical-host reboot recovery and full backup restoration are separate from a successful guest restart.
 
 ## Upstream references

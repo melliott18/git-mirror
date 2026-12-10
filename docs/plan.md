@@ -1,8 +1,8 @@
 # Git mirroring and local CI plan
 
 December 9 implementation update: the GitLab VM is provisioned and GitLab CE
-is installed with verified owner-only Tailscale HTTPS/SSH access. Owner first
-login remains pending; see [deployment and recovery](gitlab-deployment.md) and
+is installed with verified owner-only Tailscale HTTPS/SSH access. The owner reports completing first
+login and changing the root password; see [deployment and recovery](gitlab-deployment.md) and
 the private Homelab runbook. Mirroring and native GitLab CI are not enabled by this deployment.
 Older sizing recommendations below are superseded by the deployed configuration.
 

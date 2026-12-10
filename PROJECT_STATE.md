@@ -4,8 +4,8 @@ December 9 deployment update: GitLab CE 19.6.3 is installed in the dedicated
 8-vCPU / 16-GiB / 120-GiB Ubuntu VM. Application readiness and authenticated
 Git clone/push/tag checks passed. Dedicated Tailscale enrollment, owner-only
 HTTPS/SSH policy and private HTTPS are configured and verified from the owner
-Mac. The sign-in page is available; owner first login/password change remains
-pending. Detailed verification and recovery limits are in the deployment record.
+Mac. The owner reports completing first login and changing the initial root
+password on December 9; deployment acceptance is complete. Detailed verification and recovery limits are in the deployment record.
 Mirroring and a native GitLab runner remain follow-up work. See
 [application deployment](docs/gitlab-deployment.md) and
 [homelab#51](https://github.com/melliott18/homelab/issues/51) for acceptance and
