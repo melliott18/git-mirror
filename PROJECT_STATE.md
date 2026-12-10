@@ -2,8 +2,10 @@
 
 December 9 calendar revision: the mirror batch now starts at the top of every
 hour and drains all 45 repos serially, with no per-repo schedule exceptions.
-The Homelab foundation and both original GitLab PRs are merged. Follow-up calendar
-validation and scheduled propagation evidence are recorded on their PRs.
+The Homelab foundation and both original GitLab PRs are merged. The 22:00 Pacific
+calendar batch completed all 45 repos by 22:02:03; both original merged main SHAs
+were verified in GitLab. Follow-up calendar publication is eligible next hour.
+Scheduled propagation evidence is recorded on the original PRs.
 [Current operation](docs/mirroring.md). Earlier interval/draft notes are historical.
 
 December 9 merge review: the Homelab foundation is merged through

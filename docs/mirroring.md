@@ -22,7 +22,9 @@ attempt first. Every enabled repository gets at most one attempt per calendar
 hour. A failure is recorded and the batch continues with the next repository.
 The batch's hour is fixed when it starts, so an overrun does not restart finished
 repositories. An active batch cannot overlap another batch; a missed hour waits
-for the next top-of-hour trigger. The timer does not start a catch-up batch at boot.
+for the next top-of-hour trigger. A dispatcher start outside minute `00` is
+skipped, including old-systemd reactivation after an overrun. The timer does not
+start a catch-up batch at boot.
 
 Only the batch starts at `:00`; later repositories follow in sequence. The worker's
 global transfer lock also prevents overlap with a manual repository job.

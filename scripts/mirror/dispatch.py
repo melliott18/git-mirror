@@ -29,6 +29,11 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         # Freeze the boundary: a slow batch never rolls into another hour's work.
         batch_time = time.time()
+        # Older systemd versions can replay a missed calendar event immediately
+        # after a long batch finishes. Only admit starts during minute 00.
+        if batch_time % 3600 >= 60:
+            print('Skipped late calendar activation', flush=True)
+            return
         ledger = state / 'attempts.json'
         attempts = json.loads(ledger.read_text()) if ledger.exists() else {}
         while True:
