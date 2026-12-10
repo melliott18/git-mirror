@@ -1,7 +1,7 @@
 # Git Mirror agent guide
 
 Read `PROJECT_STATE.md`, `docs/plan.md`, and the current assessment before work.
-GitLab is installed with private-access enrollment still pending; read
+GitLab is deployed with private HTTPS/SSH; owner first login is pending. Read
 `docs/gitlab-deployment.md` and the private Homelab GitLab runbook before resuming.
 Mirroring remains planned. The first GitHub runner is deployed; consult the
 private Homelab runbook for current infrastructure and pilot evidence.

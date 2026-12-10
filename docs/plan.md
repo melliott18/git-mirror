@@ -1,9 +1,9 @@
 # Git mirroring and local CI plan
 
 December 9 implementation update: the GitLab VM is provisioned and GitLab CE
-is installed. Owner Tailscale enrollment and final access acceptance are pending;
-see [deployment and recovery](gitlab-deployment.md) and the private Homelab
-runbook. Mirroring and native GitLab CI are not enabled by this deployment.
+is installed with verified owner-only Tailscale HTTPS/SSH access. Owner first
+login remains pending; see [deployment and recovery](gitlab-deployment.md) and
+the private Homelab runbook. Mirroring and native GitLab CI are not enabled by this deployment.
 Older sizing recommendations below are superseded by the deployed configuration.
 
 Planning baseline: October 14, 2026. The initial read-only assessment is complete.

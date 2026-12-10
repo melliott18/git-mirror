@@ -22,7 +22,8 @@ configuration below. Neither project is a submodule of the other.
   before a new installation; this script deliberately refuses existing sources.
 - [GitLab template](../configs/gitlab/gitlab.rb.template) renders the verified
   private HTTPS URL. GitLab NGINX listens only on IPv4 localhost port 8088;
-  Tailscale Serve will terminate HTTPS after enrollment. Let's Encrypt in GitLab is disabled.
+  Tailscale Serve terminates HTTPS for tailnet clients. Let's Encrypt in GitLab
+  is disabled.
 - Public registration is disabled and project/group/snippet defaults are private
   using [the defaults script](../scripts/gitlab/restrict-defaults.rb). Internal
   and public visibility are restricted to administrators.
@@ -32,7 +33,8 @@ configuration below. Neither project is a submodule of the other.
   access to host/private networks. The guest's
   [tailnet boundary](../configs/gitlab/tailscale-boundary.nft) permits incoming
   SSH/HTTPS and responses, and prevents new outbound tailnet connections.
-  Tailscale policy must separately restrict inbound access to the owner.
+  The verified Tailscale policy restricts inbound HTTPS/SSH access to the owner
+  group using a dedicated GitLab tag and preserves existing server grants.
 - SMTP is not configured; email invitations and password recovery are not
   validated. Establish owner access through the initial administrator account.
 - Native GitLab Runner and GitHub mirroring are follow-up work. Existing GitHub
@@ -85,10 +87,14 @@ application/configuration backups passed archive and checksum checks, and their
 repository bundle recovered the expected commit/tag/content on a separate local
 Git repository. A protected one-time Mac copy exists; this does not establish a
 full GitLab restore or recurring independent backup. Detailed evidence is in the
-private deployment record. Owner Tailscale enrollment, final hostname,
-owner-only policy, HTTPS and owner login must all be verified before calling the
-service ready. Physical-host reboot recovery and full backup restoration are
-separate from a successful guest restart.
+private deployment record. Dedicated Tailscale enrollment and owner-only
+HTTPS/SSH policy are applied. Valid HTTPS and the browser sign-in page were
+verified from the owner Mac. Authenticated HTTPS API access and a fresh Git SSH
+clone passed through the private hostname after a Tailscale daemon restart;
+temporary test credentials were revoked. Owner first login and initial password
+change are still pending. Follow the private runbook for the URL and protected credential
+location; no credentials or private host addresses belong in this repository.
+Physical-host reboot recovery and full backup restoration are separate from a successful guest restart.
 
 ## Upstream references
 
