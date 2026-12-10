@@ -1,5 +1,13 @@
 # Project state
 
+December 9 merge review: the Homelab foundation is merged through
+[homelab#53](https://github.com/melliott18/homelab/pull/53); the infrastructure
+[homelab#52](https://github.com/melliott18/homelab/pull/52) and application
+[git-mirror#1](https://github.com/melliott18/git-mirror/pull/1) are reviewed for
+integration into main. All 13 application tests passed. Hourly propagation
+acceptance will be recorded on both PRs after merge. Earlier draft/stacking
+notes below describe publication before this review.
+
 December 9 publication: GitLab and hourly mirroring changes are pushed to
 `feature/gitlab-mirroring` in [draft PR #1](https://github.com/melliott18/git-mirror/pull/1),
 targeting `main`. Infrastructure/monitoring is in the private companion
