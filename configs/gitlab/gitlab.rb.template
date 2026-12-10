@@ -1,0 +1,28 @@
+# Render with the verified private Tailscale DNS name. GitLab 19.2+ syntax.
+external_url '__EXTERNAL_URL__'
+letsencrypt['enable'] = false
+nginx['status']['listen_addresses'] = ['127.0.0.1']
+# HTTPS terminates in Tailscale Serve in the same guest; no public/LAN listener.
+gitlab_rails['nginx']['listen_addresses'] = ['127.0.0.1']
+gitlab_rails['nginx']['listen_port'] = 8088
+gitlab_rails['nginx']['listen_https'] = false
+gitlab_rails['nginx']['proxy_set_headers'] = {
+  'Host' => '$http_host',
+  'X-Real-IP' => '$remote_addr',
+  'X-Forwarded-For' => '$proxy_add_x_forwarded_for',
+  'X-Forwarded-Proto' => 'https',
+  'X-Forwarded-Ssl' => 'on'
+}
+gitlab_rails['trusted_proxies'] = ['127.0.0.1/32']
+gitlab_rails['time_zone'] = 'America/Los_Angeles'
+gitlab_rails['backup_keep_time'] = 604800
+# Start with repository hosting. Native CI runners remain separate VMs.
+registry['enable'] = false
+gitlab_pages['enable'] = false
+gitlab_kas['enable'] = false
+# Existing Homelab monitoring owns host monitoring; retain service exporters.
+prometheus['enable'] = false
+alertmanager['enable'] = false
+# Bound background work without the memory-constrained single-process mode.
+puma['worker_processes'] = 2
+sidekiq['concurrency'] = 10

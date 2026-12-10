@@ -1,5 +1,33 @@
 # Git mirroring and local CI plan
 
+December 9 owner revision: use hourly mirroring for all 45 repos, with no
+repository-specific schedule or timeout exceptions. The [service runbook](mirroring.md)
+owns the current policy; earlier rollout intervals below are historical.
+
+December 9 rollout: the owner accepted all 45 repos and the
+[full deployment](mirroring-rollout-2026-12-09.md) now uses per-repository jobs,
+bounded serial dispatch and verified owner-email failure/recovery alerts.
+All reviewed repos, including README-only projects, are enabled. Earlier
+assessment/proposal snapshots below are historical; current policy is in
+the [service runbook](mirroring.md).
+
+December 9 expansion assessment: the [completed owner inventory](mirror-expansion-2026-12-09.md)
+records 45 repos, proposed inclusion/exceptions, large imports and metadata gaps.
+No additional mirror is enabled; per-repository time budgets/health alert wiring
+are the next application changes before bulk rollout.
+
+December 9 mirroring update: the first explicit private pilot is deployed on a
+five-minute timer; see [implemented policy and evidence](mirroring.md). The
+worker copies branches/tags conservatively and stops for LFS setup if detected.
+Owner-wide discovery, additional repositories and native GitLab CI remain future
+stages. Earlier deployment/planning snapshots follow.
+
+December 9 implementation update: the GitLab VM is provisioned and GitLab CE
+is installed with verified owner-only Tailscale HTTPS/SSH access. The owner reports completing first
+login and changing the root password; see [deployment and recovery](gitlab-deployment.md) and
+the private Homelab runbook. Mirroring and native GitLab CI are not enabled by this deployment.
+Older sizing recommendations below are superseded by the deployed configuration.
+
 Planning baseline: October 14, 2026. The initial read-only assessment is complete.
 The owner then selected the GitHub runner VM and private CI pilot; see
 [deployment status](runner-pilot.md). GitLab and native GitLab CI remain proposed.

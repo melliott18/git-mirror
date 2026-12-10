@@ -1,0 +1,9 @@
+[Unit]
+Description=Check per-repository mirror deadlines
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5s
+AccuracySec=1s
+Unit=git-mirror-dispatch.service
+[Install]
+WantedBy=timers.target

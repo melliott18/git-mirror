@@ -1,8 +1,11 @@
 # Git Mirror agent guide
 
 Read `PROJECT_STATE.md`, `docs/plan.md`, and the current assessment before work.
-GitLab and mirroring remain planned. The first GitHub runner is deployed; consult
-the private Homelab runbook for current infrastructure and pilot evidence.
+GitLab is deployed with private HTTPS/SSH; owner login/password change is complete. Read
+`docs/gitlab-deployment.md` and the private Homelab GitLab runbook before resuming.
+All 45 approved mirrors are enabled; read `docs/mirroring.md` before changing scope.
+The first GitHub runner is deployed; consult the
+private Homelab runbook for current infrastructure and pilot evidence.
 
 ## Homelab relationship
 

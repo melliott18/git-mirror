@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily local GitLab recovery exports
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Los_Angeles
+RandomizedDelaySec=20m
+Persistent=true
+Unit=gitlab-local-backup.service
+
+[Install]
+WantedBy=timers.target

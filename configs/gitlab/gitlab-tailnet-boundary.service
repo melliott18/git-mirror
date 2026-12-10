@@ -1,0 +1,11 @@
+[Unit]
+Description=Limit GitLab guest tailnet connections
+Before=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/gitlab/tailscale-boundary.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

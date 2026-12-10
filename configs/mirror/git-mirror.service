@@ -1,0 +1,38 @@
+# LEGACY pilot-only rollback reference; requires the older matching worker.
+# Expanded deployment uses git-mirror-dispatch.timer and git-mirror@.service.
+[Unit]
+Description=Copy explicitly selected GitHub branches and tags to private GitLab
+After=network-online.target gitlab-runsvdir.service ssh.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=git-mirror
+Group=git-mirror
+Environment=HOME=/var/lib/git-mirror
+Environment="GIT_SSH_COMMAND=ssh -F /etc/git-mirror/ssh_config"
+ExecStart=/usr/local/libexec/git-mirror-sync --config /etc/git-mirror/config.json
+StateDirectory=git-mirror
+StateDirectoryMode=0700
+UMask=0077
+CPUQuota=50%
+MemoryMax=512M
+TasksMax=64
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=4min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/git-mirror
+
+[Install]
+WantedBy=multi-user.target

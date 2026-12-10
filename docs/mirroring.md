@@ -1,0 +1,136 @@
+# GitHub mirroring
+
+The owner approved all 45 repositories in the December 9 inventory, including
+nine README-only repositories. GitHub remains authoritative for mirrors;
+GitLab-only projects belong outside `github-mirrors/<owner>/<repository>`.
+Selection is explicit: future repositories are not automatically enrolled.
+
+The [private Homelab deployment record](../../homelab/docs/runbooks/gitlab-mirroring.md)
+owns deployed names, IDs and infrastructure evidence. Git Mirror owns the code
+and policy here. The [expansion assessment](mirror-expansion-2026-12-09.md) records
+the inventory and excludes release assets, metadata, external datasets and Pages
+hosting from the Git-copy scope. GitHub issues/PRs/settings and Actions artifacts
+are not Git objects; wikis require separate Git repositories.
+
+## Scheduling and resources
+
+[Dispatcher](../scripts/mirror/dispatch.py) checks every five seconds and starts
+one due [repository service](../configs/mirror/git-mirror@.service), ordered by
+oldest dispatch. Each source has its own interval, attempt record and timeout.
+A failed or timed-out repo consumes its own budget; later repos remain eligible.
+The dispatcher checks for active units and the worker also takes a global
+nonblocking transfer lock, so transfers remain serial. This is due-time scheduling,
+not a promise that all 45 jobs finish at the same time or exactly on the hour.
+
+- All 45 repositories: due every hour, thirty-minute service deadline,
+  25-minute Git-command timeouts and a two-hour stale-success threshold.
+  There are no repository-specific schedule or timeout exceptions.
+  The shared timeout allows slow transfers and cache rebuilds within one budget.
+- Each job retains half-core CPU quota, 512 MiB memory, 64 tasks and low I/O
+  priority. Git packing uses one thread and a 64 MiB window-memory budget.
+- [Result recorder](../scripts/mirror/record-result.py) captures service failure,
+  timeout/OOM outcome and cgroup memory peak. This accounts for the mirror job,
+  not GitLab's separate Gitaly/database services or the whole VM.
+
+The dispatcher has its own systemd state directory and enabled timer; it resumes
+checking after guest startup. A physical-host boot remains a separate validation.
+The old whole-batch timer is disabled. Old deployed files are retained only for
+rollback with their matching older worker, not as an alternate current scheduler.
+
+## Scope, credentials and preservation
+
+[Worker](../scripts/mirror/sync.py) runs as an unprivileged OS account inside the
+GitLab VM. It fetches bare objects without checking out or executing source code,
+hooks or workflows. Source object inspection uses bounded binary batches.
+
+Every GitHub repository uses a separate read-only deploy key over SSH/443; every
+GitLab destination uses a separate write deploy key scoped to that project. Strict
+SSH host-key checking is required. GitLab pushes use loopback SSH. Keys and live
+private selection live under root-owned `/etc/git-mirror`, readable only by the
+worker group. The owner's broad GitHub credential stays on the Mac. Temporary
+administrator setup tokens must be revoked after provisioning and verification.
+
+Every destination is private, with CI and shared runners disabled. All branches
+have protection allowing their mirror key to push and disallowing forced pushes.
+Provisioning preserves the source default branch, including `master` where used.
+Source IDs, URLs and destinations are bound in local state; changing a binding
+requires reconciliation. The worker cannot create or delete destination projects.
+
+Only explicit branch and tag refs are copied; original Git object IDs remain
+unchanged. GitHub pull-request refs and GitLab internal refs are excluded. Source
+cache refs may be pruned/replaced. Destination pruning, forced branch updates and
+replacement tags remain disabled. A stale destination ref blocks that repository
+for review; a rejected divergent update is atomic. A failed fetch cannot push.
+A 10 GiB free-space guard precedes each sync; it is not a disk quota.
+
+No LFS pointers or submodules were found in the reviewed histories. The worker
+continues to refuse LFS pointers until separate object transfer and fresh-checkout
+validation are implemented. Copied submodule URLs would retain their upstream
+locations; dependencies are not automatically enrolled. Periodic polling can miss
+history removed between observations and is not a complete GitHub event archive.
+
+## Failure alerts
+
+[Health exporter](../scripts/mirror/check-health.py) checks each enabled source
+using its own stale threshold. Homelab pulls numeric health through the existing
+QEMU guest agent every minute; this adds no network listener, private-network
+access grant or host-admin key to the worker. The host's Prometheus evaluates:
+
+- `GitMirrorSyncFailed`: recorded failure persists five minutes.
+- `GitMirrorStale`: no sufficiently recent success persists two minutes beyond
+  that source's threshold.
+- `GitMirrorMonitoringUnavailable`: collector failure, missing metrics or an
+  overdue host collection persists three minutes.
+
+Alerts use Homelab's existing owner-email receiver with recovery notifications,
+plus its private monitoring UI. Source IDs identify repos without exporting private
+names in metric labels. Map IDs through the private deployment record. Host-wide
+power, Internet or monitoring loss cannot reliably notify through that same host;
+independent outage monitoring remains separate. SMTP failure is visible in the
+existing monitoring stack but cannot reliably email its own failure.
+
+## Operation and rollback
+
+Through Homelab's guest maintenance path, replacing SOURCE_ID with a listed numeric ID:
+
+```sh
+sudo systemctl status git-mirror-dispatch.timer
+sudo systemctl status git-mirror@SOURCE_ID.service
+sudo journalctl -u git-mirror@SOURCE_ID.service -n 50 --no-pager
+sudo -u git-mirror /usr/local/libexec/git-mirror-health
+```
+
+The host collector is `git-mirror-collector.timer`. Per-repository state lives in
+`/var/lib/git-mirror/<source-id>/status.json`; root-owned scheduling attempts live
+in `/var/lib/git-mirror-scheduler/attempts.json`. Remote error details are redacted.
+
+To pause all scheduling, stop/disable `git-mirror-dispatch.timer`; an active repo
+service can finish or be stopped explicitly. To pause a repo, atomically set its
+trusted config entry `enabled` to false and stop that repo's unit if necessary.
+Pausing never deletes destination data or revokes unrelated credentials. Planned
+long maintenance needs a targeted, time-limited monitoring silence.
+
+Before a manual retry, pause dispatch and let the current transfer finish, then
+start the selected service and resume dispatch. A concurrent manual transfer
+fails the global lock instead of exceeding concurrency. For rollback, preserve
+projects/caches/config/keys and restore the matching saved worker/units/config.
+Do not reactivate the legacy whole-batch service against the expanded selection.
+
+The [backup helper](../scripts/gitlab/backup-local.sh) includes protected mirror
+keys/configuration in GitLab configuration exports, and application exports include
+repositories. Bare source caches can rebuild. Recreate the OS user, permissions,
+SSH trust, scheduler and services before resuming a restored deployment. Recover
+GitLab with its compatible version and edition. Exports currently share the VM
+disk: independent recurring copies and full restore remain separate work.
+
+## Validation references
+
+Run `python3 -m unittest discover -s tests -v` for local Git integration and
+scheduler/health tests. They cover selected-repo isolation, disabled entries,
+binary objects, annotated tags, scope, outage/retry, deletion preservation,
+atomic force/retag rejection, mapping changes, LFS refusal, low space and fair
+scheduling. Homelab owns Prometheus rule tests and live notification evidence.
+
+GitHub documents [separate LFS transfer](https://docs.github.com/en/repositories/creating-and-managing-repositories/duplicating-a-repository).
+GitLab [built-in pull mirroring](https://docs.gitlab.com/user/project/repository/mirror/pull/)
+requires Premium/Ultimate; this CE deployment uses the external worker above.

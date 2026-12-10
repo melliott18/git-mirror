@@ -1,5 +1,89 @@
 # Project state
 
+December 9 merge review: the Homelab foundation is merged through
+[homelab#53](https://github.com/melliott18/homelab/pull/53); the infrastructure
+[homelab#52](https://github.com/melliott18/homelab/pull/52) and application
+[git-mirror#1](https://github.com/melliott18/git-mirror/pull/1) are reviewed for
+integration into main. All 13 application tests passed. Hourly propagation
+acceptance will be recorded on both PRs after merge. Earlier draft/stacking
+notes below describe publication before this review.
+
+December 9 publication: GitLab and hourly mirroring changes are pushed to
+`feature/gitlab-mirroring` in [draft PR #1](https://github.com/melliott18/git-mirror/pull/1),
+targeting `main`. Infrastructure/monitoring is in the private companion
+[homelab#52](https://github.com/melliott18/homelab/pull/52), stacked on its published
+management-desktop foundation. Earlier local-only statements describe the rollout
+before publication; unrelated working-tree edits remain excluded.
+
+December 9 schedule revision: all 45 mirrors now share an hourly interval,
+a two-hour stale threshold and identical timeout budgets. Repository-specific
+exceptions were removed at the owner’s request. [Current policy](docs/mirroring.md).
+
+December 9 full rollout: all 45 owner-approved GitHub repositories are enabled
+with separate repository jobs and a serial fair scheduler. All 543 branches and
+two tags match; both large destinations passed fresh-clone integrity checks.
+Owner-email firing and resolved alerts are verified. Destinations remain private
+and CI disabled; no destructive ref updates or new VM/network grants. See the
+[rollout record](docs/mirroring-rollout-2026-12-09.md) and [service runbook](docs/mirroring.md).
+All reviewed code/docs are local commits; independent recovery and native GitLab CI
+remain separate. Earlier review/pilot snapshots follow.
+
+December 9 expansion review: all 45 owned GitHub repositories were inspected
+across reachable branch/tag history. No LFS/submodules or mandatory exclusions
+were found; nine README-only repos are optional exceptions. Two large histories
+need separately qualified imports, and GitHub-only assets need separate archival.
+Per-repository scheduling and failure alerts precede bulk enablement. See the
+[assessment and private inventory link](docs/mirror-expansion-2026-12-09.md).
+Only the existing pilot is enabled; this review changed no credentials or services.
+Review records are committed locally, not published.
+
+December 9 mirroring update: the existing private CI pilot is now copied from
+GitHub to private GitLab every five minutes. All three branch tips match; fresh
+clone integrity, outage/retry and a scheduled run passed. Scoped deploy keys
+limit access to the pilot; destination CI is disabled. No deletions or forced
+replacement. LFS repositories stop for separate transfer setup. See the
+[mirror service record](docs/mirroring.md) and its private Homelab deployment
+link. Expansion, monitoring alerts, independent recovery and native GitLab CI
+remain follow-up. Homelab deployment issue #51 is closed after the owner reported
+completing login and changing the root password. New commits remain local.
+
+Earlier deployment and planning snapshots follow.
+
+December 9 deployment update: GitLab CE 19.6.3 is installed in the dedicated
+8-vCPU / 16-GiB / 120-GiB Ubuntu VM. Application readiness and authenticated
+Git clone/push/tag checks passed. Dedicated Tailscale enrollment, owner-only
+HTTPS/SSH policy and private HTTPS are configured and verified from the owner
+Mac. The owner reports completing first login and changing the initial root
+password on December 9; deployment acceptance is complete. Detailed verification and recovery limits are in the deployment record.
+Mirroring and a native GitLab runner remain follow-up work. See
+[application deployment](docs/gitlab-deployment.md) and
+[homelab#51](https://github.com/melliott18/homelab/issues/51) for acceptance and
+remaining work. Infrastructure and recovery evidence belong to the private
+Homelab runbook. Earlier recommendations below are historical, not current
+provisioning status. Reviewed changes are committed locally; unrelated existing
+working-tree edits remain separate.
+
+December 9 update: Homelab verified the owner's 128 GB RAM upgrade. The October
+memory-capacity blocker below is superseded. GitLab and mirroring remain planned;
+this inspection did not provision or start services. Recommended initial GitLab
+allocation: **8 shared vCPU, 16 GiB RAM, 120 GiB expandable SSD-backed disk**.
+Retain the existing 4 GiB GitHub runner and plan a separate 4 GiB GitLab runner,
+initially one job each. The existing GitHub runner was stopped at inspection;
+its October CI success does not establish current availability.
+
+Homelab's `PROJECT_STATE.md` owns current allocations and the full host budget.
+The sibling checkout is required for local access; [Homelab](https://github.com/melliott18/homelab)
+is private. The upgrade makes GitLab plus local CI feasible without the earlier
+memory-constrained GitLab trial. Still agree finite workload limits, preserve host
+headroom, and validate CPU/I/O behavior; assigned vCPUs share physical cores.
+Independent backups, restore, private access and startup recovery remain required.
+[GitLab's current baseline](https://docs.gitlab.com/install/requirements/) is
+8 vCPU/16 GB. These recommendations are not deployed resource reservations.
+
+This update is committed locally; the matching private Homelab capacity record
+is also local on its working branch, not yet published. Existing uncommitted
+October assessment/cutover edits remain separate. Earlier dated context follows.
+
 Updated October 14, 2026, America/Los_Angeles.
 
 The owner requested a 24/7 GitLab VM on the Homelab server, one-way copies of
