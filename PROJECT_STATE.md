@@ -1,5 +1,14 @@
 # Project state
 
+December 9 expansion review: all 45 owned GitHub repositories were inspected
+across reachable branch/tag history. No LFS/submodules or mandatory exclusions
+were found; nine README-only repos are optional exceptions. Two large histories
+need separately qualified imports, and GitHub-only assets need separate archival.
+Per-repository scheduling and failure alerts precede bulk enablement. See the
+[assessment and private inventory link](docs/mirror-expansion-2026-12-09.md).
+Only the existing pilot is enabled; this review changed no credentials or services.
+Review records are committed locally, not published.
+
 December 9 mirroring update: the existing private CI pilot is now copied from
 GitHub to private GitLab every five minutes. All three branch tips match; fresh
 clone integrity, outage/retry and a scheduled run passed. Scoped deploy keys

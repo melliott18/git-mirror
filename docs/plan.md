@@ -1,5 +1,10 @@
 # Git mirroring and local CI plan
 
+December 9 expansion assessment: the [completed owner inventory](mirror-expansion-2026-12-09.md)
+records 45 repos, proposed inclusion/exceptions, large imports and metadata gaps.
+No additional mirror is enabled; per-repository time budgets/health alert wiring
+are the next application changes before bulk rollout.
+
 December 9 mirroring update: the first explicit private pilot is deployed on a
 five-minute timer; see [implemented policy and evidence](mirroring.md). The
 worker copies branches/tags conservatively and stops for LFS setup if detected.
