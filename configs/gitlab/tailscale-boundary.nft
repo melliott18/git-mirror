@@ -1,0 +1,21 @@
+# Preserve other tables. Tailnet access is additionally controlled by its policy.
+table inet gitlab_tailnet {}
+flush table inet gitlab_tailnet
+table inet gitlab_tailnet {
+  chain input {
+    type filter hook input priority -20; policy accept;
+    iifname "tailscale0" ct state established,related accept
+    iifname "tailscale0" tcp dport { 22, 443 } accept
+    iifname "tailscale0" counter reject
+  }
+  chain output {
+    type filter hook output priority -20; policy accept;
+    oifname "tailscale0" ct state established,related accept
+    oifname "tailscale0" counter reject
+  }
+  chain forward {
+    type filter hook forward priority -20; policy accept;
+    iifname "tailscale0" counter reject
+    oifname "tailscale0" counter reject
+  }
+}

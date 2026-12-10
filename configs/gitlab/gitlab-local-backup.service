@@ -1,0 +1,12 @@
+[Unit]
+Description=Export GitLab application and protected configuration backups
+After=gitlab-runsvdir.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gitlab-local-backup
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=2h
