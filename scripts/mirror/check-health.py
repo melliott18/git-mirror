@@ -18,7 +18,7 @@ def health(config, max_age=None):
         ident = str(item['source_id'])
         if not re.fullmatch(r'[1-9][0-9]*', ident):
             raise ValueError('invalid source ID')
-        limit = max_age or int(item.get('stale_after_seconds', 900))
+        limit = max_age or int(item.get('stale_after_seconds', 7200))
         success = 0; failed = 0; valid = True
         try:
             s = json.loads((Path(config['state_dir']) / ident / 'status.json').read_text())
@@ -28,7 +28,7 @@ def health(config, max_age=None):
             valid = s.get('status') in ('ok', 'running', 'failed')
             if s.get('status') == 'running':
                 attempt = dt.datetime.fromisoformat(s['last_attempt']).timestamp()
-                failed = int(failed or timestamp - attempt > int(item.get('job_timeout_seconds', 300)))
+                failed = int(failed or timestamp - attempt > int(item.get('job_timeout_seconds', 1800)))
         except (OSError, ValueError, KeyError, TypeError):
             valid = False
         grace = float(item.get('activated_at', 0))

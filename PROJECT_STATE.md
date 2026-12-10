@@ -1,5 +1,9 @@
 # Project state
 
+December 9 schedule revision: all 45 mirrors now share an hourly interval,
+a two-hour stale threshold and identical timeout budgets. Repository-specific
+exceptions were removed at the owner’s request. [Current policy](docs/mirroring.md).
+
 December 9 full rollout: all 45 owner-approved GitHub repositories are enabled
 with separate repository jobs and a serial fair scheduler. All 543 branches and
 two tags match; both large destinations passed fresh-clone integrity checks.

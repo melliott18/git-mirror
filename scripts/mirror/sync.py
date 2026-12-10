@@ -21,7 +21,7 @@ def now():
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
 
-COMMAND_TIMEOUT = 120
+COMMAND_TIMEOUT = 1500
 
 
 def git(repo, *args, input=None, binary=False):
@@ -161,7 +161,7 @@ def main():
         raise SyncError('source_not_enabled')
     item = selected[0]
     global COMMAND_TIMEOUT
-    COMMAND_TIMEOUT = int(item.get('command_timeout_seconds', 120))
+    COMMAND_TIMEOUT = int(item.get('command_timeout_seconds', 1500))
     if not 10 <= COMMAND_TIMEOUT <= 1800:
         raise SyncError('invalid_command_timeout')
     with (root / 'transfer.lock').open('w') as global_lock:

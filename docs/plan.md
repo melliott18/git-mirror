@@ -1,5 +1,9 @@
 # Git mirroring and local CI plan
 
+December 9 owner revision: use hourly mirroring for all 45 repos, with no
+repository-specific schedule or timeout exceptions. The [service runbook](mirroring.md)
+owns the current policy; earlier rollout intervals below are historical.
+
 December 9 rollout: the owner accepted all 45 repos and the
 [full deployment](mirroring-rollout-2026-12-09.md) now uses per-repository jobs,
 bounded serial dispatch and verified owner-email failure/recovery alerts.

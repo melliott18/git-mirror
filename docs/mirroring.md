@@ -20,12 +20,12 @@ oldest dispatch. Each source has its own interval, attempt record and timeout.
 A failed or timed-out repo consumes its own budget; later repos remain eligible.
 The dispatcher checks for active units and the worker also takes a global
 nonblocking transfer lock, so transfers remain serial. This is due-time scheduling,
-not a promise that all 45 jobs finish on exact five-minute boundaries.
+not a promise that all 45 jobs finish at the same time or exactly on the hour.
 
-- Ordinary repositories: due every five minutes, five-minute service deadline,
-  120-second Git-command timeouts, fifteen-minute stale-success threshold.
-- The two large histories: due every fifteen minutes, thirty-minute service
-  deadline, 25-minute Git-command timeouts, one-hour stale threshold.
+- All 45 repositories: due every hour, thirty-minute service deadline,
+  25-minute Git-command timeouts and a two-hour stale-success threshold.
+  There are no repository-specific schedule or timeout exceptions.
+  The shared timeout allows slow transfers and cache rebuilds within one budget.
 - Each job retains half-core CPU quota, 512 MiB memory, 64 tasks and low I/O
   priority. Git packing uses one thread and a 64 MiB window-memory budget.
 - [Result recorder](../scripts/mirror/record-result.py) captures service failure,

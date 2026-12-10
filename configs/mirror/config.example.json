@@ -5,10 +5,10 @@
     {
       "source_id": 123456789,
       "enabled": false,
-      "interval_seconds": 300,
-      "stale_after_seconds": 900,
-      "command_timeout_seconds": 120,
-      "job_timeout_seconds": 300,
+      "interval_seconds": 3600,
+      "stale_after_seconds": 7200,
+      "command_timeout_seconds": 1500,
+      "job_timeout_seconds": 1800,
       "source": "git@github-pilot:OWNER/REPOSITORY.git",
       "destination": "git@gitlab-pilot:github-mirrors/OWNER/REPOSITORY.git"
     }

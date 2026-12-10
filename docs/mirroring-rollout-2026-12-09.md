@@ -8,7 +8,21 @@ The [service runbook](mirroring.md) owns current operation; the
 [private Homelab deployment map](../../homelab/docs/runbooks/gitlab-mirroring.md)
 contains source/destination IDs and infrastructure evidence.
 
-## Implementation
+## Schedule revision after rollout
+
+The owner subsequently selected hourly mirroring for all 45 repositories, with
+no special schedule or timeout treatment. Current settings are 3600-second
+intervals, 7200-second stale thresholds, 1800-second service deadlines and
+1500-second command timeouts for every repo. The two instance-specific timeout
+overrides were removed. Failure and recovery alerts remain enabled. The shared
+time budget retains room for slow transfers or cache rebuilds. Earlier import
+measurements and acceptance below remain historical evidence. All 45 live
+configuration entries and effective unit timeouts were verified, with no instance
+overrides. Health remained clear and the deployed dispatcher's hourly deadline
+boundary check passed without resetting the live ledger. All 13 local tests
+passed; a complete elapsed hourly cycle was not awaited.
+
+## Initial implementation
 
 The original whole-batch timer is disabled. A dispatcher starts one oldest-due
 repository at a time, with a separate systemd unit and time budget for every source.

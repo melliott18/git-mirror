@@ -14,7 +14,7 @@ def choose_due(items, attempts, timestamp):
         ident = str(item['source_id'])
         if not re.fullmatch(r'[1-9][0-9]*', ident):
             raise ValueError('invalid source ID')
-        interval = int(item.get('interval_seconds', 300))
+        interval = int(item.get('interval_seconds', 3600))
         if interval < 60:
             raise ValueError('invalid interval')
         last = attempts.get(ident, 0)
