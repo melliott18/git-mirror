@@ -1,5 +1,12 @@
 # Project state
 
+December 9 publication: GitLab and hourly mirroring changes are pushed to
+`feature/gitlab-mirroring` in [draft PR #1](https://github.com/melliott18/git-mirror/pull/1),
+targeting `main`. Infrastructure/monitoring is in the private companion
+[homelab#52](https://github.com/melliott18/homelab/pull/52), stacked on its published
+management-desktop foundation. Earlier local-only statements describe the rollout
+before publication; unrelated working-tree edits remain excluded.
+
 December 9 schedule revision: all 45 mirrors now share an hourly interval,
 a two-hour stale threshold and identical timeout budgets. Repository-specific
 exceptions were removed at the owner’s request. [Current policy](docs/mirroring.md).
