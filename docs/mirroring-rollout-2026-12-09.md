@@ -8,6 +8,15 @@ The [service runbook](mirroring.md) owns current operation; the
 [private Homelab deployment map](../../homelab/docs/runbooks/gitlab-mirroring.md)
 contains source/destination IDs and infrastructure evidence.
 
+## Calendar alignment after review
+
+The owner subsequently requested a batch at the top of each hour. The deployed
+calendar timer starts at `:00`; one dispatcher drains all 45 repositories serially
+with a fixed batch-hour boundary. Failed repositories do not stop later jobs.
+Missed triggers are not replayed immediately at boot. Four scheduler cases and
+ten Git/health integration tests passed (14 total); live propagation evidence
+is recorded on the merged PRs. The earlier interval schedule below is superseded.
+
 ## Schedule revision after rollout
 
 The owner subsequently selected hourly mirroring for all 45 repositories, with

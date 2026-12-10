@@ -1,5 +1,5 @@
 [Unit]
-Description=Schedule the oldest due GitHub mirror repository
+Description=Run the hourly GitHub mirror batch
 After=network-online.target gitlab-runsvdir.service
 [Service]
 Type=oneshot
@@ -7,7 +7,7 @@ ExecStart=/usr/local/libexec/git-mirror-dispatch
 StateDirectory=git-mirror-scheduler
 StateDirectoryMode=0700
 UMask=0077
-TimeoutStartSec=10s
+TimeoutStartSec=infinity
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
