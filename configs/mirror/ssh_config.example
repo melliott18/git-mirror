@@ -1,0 +1,20 @@
+Host github-pilot
+  HostName ssh.github.com
+  Port 443
+  User git
+  IdentityFile /etc/git-mirror/github-pilot
+  HostKeyAlias [ssh.github.com]:443
+Host gitlab-pilot
+  HostName 127.0.0.1
+  Port 22
+  User git
+  IdentityFile /etc/git-mirror/gitlab-pilot
+Host *
+  BatchMode yes
+  IdentitiesOnly yes
+  StrictHostKeyChecking yes
+  UserKnownHostsFile /etc/git-mirror/known_hosts
+  GlobalKnownHostsFile /dev/null
+  ConnectTimeout 10
+  ServerAliveInterval 15
+  ServerAliveCountMax 2

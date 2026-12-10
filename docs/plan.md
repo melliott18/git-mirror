@@ -1,5 +1,11 @@
 # Git mirroring and local CI plan
 
+December 9 mirroring update: the first explicit private pilot is deployed on a
+five-minute timer; see [implemented policy and evidence](mirroring.md). The
+worker copies branches/tags conservatively and stops for LFS setup if detected.
+Owner-wide discovery, additional repositories and native GitLab CI remain future
+stages. Earlier deployment/planning snapshots follow.
+
 December 9 implementation update: the GitLab VM is provisioned and GitLab CE
 is installed with verified owner-only Tailscale HTTPS/SSH access. The owner reports completing first
 login and changing the root password; see [deployment and recovery](gitlab-deployment.md) and

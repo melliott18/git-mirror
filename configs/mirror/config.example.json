@@ -1,0 +1,12 @@
+{
+  "state_dir": "/var/lib/git-mirror",
+  "min_free_bytes": 10737418240,
+  "repositories": [
+    {
+      "source_id": 123456789,
+      "enabled": false,
+      "source": "git@github-pilot:OWNER/REPOSITORY.git",
+      "destination": "git@gitlab-pilot:github-mirrors/OWNER/REPOSITORY.git"
+    }
+  ]
+}

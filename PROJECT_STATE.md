@@ -1,5 +1,17 @@
 # Project state
 
+December 9 mirroring update: the existing private CI pilot is now copied from
+GitHub to private GitLab every five minutes. All three branch tips match; fresh
+clone integrity, outage/retry and a scheduled run passed. Scoped deploy keys
+limit access to the pilot; destination CI is disabled. No deletions or forced
+replacement. LFS repositories stop for separate transfer setup. See the
+[mirror service record](docs/mirroring.md) and its private Homelab deployment
+link. Expansion, monitoring alerts, independent recovery and native GitLab CI
+remain follow-up. Homelab deployment issue #51 is closed after the owner reported
+completing login and changing the root password. New commits remain local.
+
+Earlier deployment and planning snapshots follow.
+
 December 9 deployment update: GitLab CE 19.6.3 is installed in the dedicated
 8-vCPU / 16-GiB / 120-GiB Ubuntu VM. Application readiness and authenticated
 Git clone/push/tag checks passed. Dedicated Tailscale enrollment, owner-only

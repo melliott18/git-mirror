@@ -37,8 +37,8 @@ configuration below. Neither project is a submodule of the other.
   group using a dedicated GitLab tag and preserves existing server grants.
 - SMTP is not configured; email invitations and password recovery are not
   validated. Establish owner access through the initial administrator account.
-- Native GitLab Runner and GitHub mirroring are follow-up work. Existing GitHub
-  CI remains in its separate runner VM.
+- A [scoped mirror pilot](mirroring.md) now runs in this VM. Native GitLab Runner
+  remains follow-up; existing GitHub CI remains in its separate runner VM.
 
 Use `gitlab-ctl reconfigure` after reviewing changes to `gitlab.rb`.
 The installed GitLab version uses nested `gitlab_rails['nginx']` settings.
