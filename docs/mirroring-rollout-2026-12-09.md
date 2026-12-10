@@ -8,6 +8,22 @@ The [service runbook](mirroring.md) owns current operation; the
 [private Homelab deployment map](../../homelab/docs/runbooks/gitlab-mirroring.md)
 contains source/destination IDs and infrastructure evidence.
 
+## Calendar alignment after review
+
+The owner subsequently requested a batch at the top of each hour. The deployed
+calendar timer starts at `:00`; one dispatcher drains all 45 repositories serially
+with a fixed batch-hour boundary. Failed repositories do not stop later jobs.
+Missed triggers are not replayed immediately at boot; late reactivation is skipped. Six scheduler cases and
+ten Git/health integration tests passed (16 total); live propagation evidence
+is recorded on the merged PRs. The earlier interval schedule below is superseded.
+
+The first calendar batch started at 22:00:00 Pacific on December 9 and finished
+at 22:02:03. All 45 repository attempts succeeded. The merged Git Mirror main
+commit `d7702fc` was verified in GitLab after its 22:00:11 success; the companion
+Homelab merge was verified after its 22:02:01 success. Both destination main SHAs
+matched GitHub. This acceptance covers those original PR merges; newly published
+calendar follow-up commits remain eligible for the next scheduled batch.
+
 ## Schedule revision after rollout
 
 The owner subsequently selected hourly mirroring for all 45 repositories, with

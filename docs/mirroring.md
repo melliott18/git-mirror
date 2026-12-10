@@ -14,13 +14,20 @@ are not Git objects; wikis require separate Git repositories.
 
 ## Scheduling and resources
 
-[Dispatcher](../scripts/mirror/dispatch.py) checks every five seconds and starts
-one due [repository service](../configs/mirror/git-mirror@.service), ordered by
-oldest dispatch. Each source has its own interval, attempt record and timeout.
-A failed or timed-out repo consumes its own budget; later repos remain eligible.
-The dispatcher checks for active units and the worker also takes a global
-nonblocking transfer lock, so transfers remain serial. This is due-time scheduling,
-not a promise that all 45 jobs finish at the same time or exactly on the hour.
+The [calendar timer](../configs/mirror/git-mirror-dispatch.timer) starts a batch
+at minute `00` of every hour (`OnCalendar=*-*-* *:00:00`, one-second accuracy,
+no randomized delay). The [dispatcher](../scripts/mirror/dispatch.py) then starts
+one [repository service](../configs/mirror/git-mirror@.service) at a time, oldest
+attempt first. Every enabled repository gets at most one attempt per calendar
+hour. A failure is recorded and the batch continues with the next repository.
+The batch's hour is fixed when it starts, so an overrun does not restart finished
+repositories. An active batch cannot overlap another batch; a missed hour waits
+for the next top-of-hour trigger. A dispatcher start outside minute `00` is
+skipped, including old-systemd reactivation after an overrun. The timer does not
+start a catch-up batch at boot.
+
+Only the batch starts at `:00`; later repositories follow in sequence. The worker's
+global transfer lock also prevents overlap with a manual repository job.
 
 - All 45 repositories: due every hour, thirty-minute service deadline,
   25-minute Git-command timeouts and a two-hour stale-success threshold.
@@ -32,8 +39,8 @@ not a promise that all 45 jobs finish at the same time or exactly on the hour.
   timeout/OOM outcome and cgroup memory peak. This accounts for the mirror job,
   not GitLab's separate Gitaly/database services or the whole VM.
 
-The dispatcher has its own systemd state directory and enabled timer; it resumes
-checking after guest startup. A physical-host boot remains a separate validation.
+The dispatcher has its own systemd state directory and enabled timer; after guest
+startup it waits for the next top-of-hour batch. A physical-host boot remains a separate validation.
 The old whole-batch timer is disabled. Old deployed files are retained only for
 rollback with their matching older worker, not as an alternate current scheduler.
 
@@ -104,8 +111,9 @@ The host collector is `git-mirror-collector.timer`. Per-repository state lives i
 `/var/lib/git-mirror/<source-id>/status.json`; root-owned scheduling attempts live
 in `/var/lib/git-mirror-scheduler/attempts.json`. Remote error details are redacted.
 
-To pause all scheduling, stop/disable `git-mirror-dispatch.timer`; an active repo
-service can finish or be stopped explicitly. To pause a repo, atomically set its
+To pause all scheduling, stop/disable `git-mirror-dispatch.timer` and stop
+`git-mirror-dispatch.service` to halt the batch. An active repo service can finish
+or be stopped explicitly. To pause a repo, atomically set its
 trusted config entry `enabled` to false and stop that repo's unit if necessary.
 Pausing never deletes destination data or revokes unrelated credentials. Planned
 long maintenance needs a targeted, time-limited monitoring silence.
