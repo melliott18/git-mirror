@@ -1,0 +1,36 @@
+# Render private URL/token outside Git. Install mode 0600, owned by root.
+concurrent = 1
+check_interval = 3
+shutdown_timeout = 30
+
+[[runners]]
+  name = "cshell-homelab"
+  url = "https://GITLAB_PRIVATE_HOST/"
+  token = "REPLACE_WITH_PROJECT_RUNNER_AUTHENTICATION_TOKEN"
+  executor = "docker"
+  limit = 1
+  request_concurrency = 1
+  output_limit = 16384
+  environment = ["FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR=true"]
+  [runners.docker]
+    image = "cshell-ci:bookworm-v1"
+    allowed_images = ["cshell-ci:bookworm-v1"]
+    allowed_services = ["services-disabled.invalid/*"]
+    privileged = false
+    services_privileged = false
+    disable_cache = true
+    pull_policy = ["never"]
+    allowed_pull_policies = ["never"]
+    memory = "2g"
+    memory_swap = "2g"
+    cpus = "2"
+    pids_limit = 256
+    # The checkout helper needs ordinary root file-ownership capabilities.
+    # Build jobs use the fixed image's unprivileged user.
+    user = "10001:10001"
+    cap_drop = ["NET_RAW"]
+    security_opt = ["no-new-privileges:true"]
+    network_mode = "cshell-ci"
+    volumes = []
+    # Add only the private GitLab hostname/IP mapping if MagicDNS is disabled.
+    # extra_hosts = ["GITLAB_PRIVATE_HOST:TAILNET_IPV4"]

@@ -1,5 +1,11 @@
 # Project state
 
+December 11: cshell supplementary native GitLab CI preparation is underway.
+A project-only runner is created paused; its configuration and resource limits
+are staged on the existing test VM. Private Tailscale enrollment and an actual
+GitLab job remain pending. [Runner contract and rollout](docs/cshell-runner.md),
+[application task](https://github.com/melliott18/cshell/issues/310).
+
 December 9 calendar revision: the mirror batch now starts at the top of every
 hour and drains all 45 repos serially, with no per-repo schedule exceptions.
 The Homelab foundation and both original GitLab PRs are merged. The 22:00 Pacific
