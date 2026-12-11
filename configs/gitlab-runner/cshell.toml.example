@@ -24,7 +24,6 @@ shutdown_timeout = 30
     memory = "2g"
     memory_swap = "2g"
     cpus = "2"
-    pids_limit = 256
     # The checkout helper needs ordinary root file-ownership capabilities.
     # Build jobs use the fixed image's unprivileged user.
     user = "10001:10001"
@@ -34,3 +33,7 @@ shutdown_timeout = 30
     volumes = []
     # Add only the private GitLab hostname/IP mapping if MagicDNS is disabled.
     # extra_hosts = ["GITLAB_PRIVATE_HOST:TAILNET_IPV4"]
+    # Runner 19.6 has no Docker pids_limit setting. nproc is a hard per-UID
+    # task limit for the unprivileged build user, not a container cgroup limit.
+    [runners.docker.ulimit]
+      nproc = "256:256"

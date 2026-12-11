@@ -1,9 +1,12 @@
 # Project state
 
-December 11: cshell supplementary native GitLab CI preparation is underway.
-A project-only runner is created paused; its configuration and resource limits
-are staged on the existing test VM. Private Tailscale enrollment and an actual
-GitLab job remain pending. [Runner contract and rollout](docs/cshell-runner.md),
+December 11: supplementary cshell native GitLab CI is active on its dedicated
+project runner. Private enrollment, real checkout/test/artifact uploads and
+manager restart/reconnection pass. The separate expected-failure probe also
+verified HTTPS artifact download, retained failed JUnit/logs and cleanup. The final full rerun used the corrected,
+live-verified hard build-UID task limit. Application integration remains in a
+draft PR; automatic main runs begin after merge and hourly mirroring.
+[Runner contract and qualification](docs/cshell-runner.md),
 [application task](https://github.com/melliott18/cshell/issues/310).
 
 December 9 calendar revision: the mirror batch now starts at the top of every

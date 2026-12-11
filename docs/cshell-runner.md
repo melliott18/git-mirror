@@ -18,7 +18,7 @@ GitHub PR merge refs are not imported. Never register this runner on public GitH
 
 The [runner configuration](../configs/gitlab-runner/cshell.toml.example) admits
 only the administrator-provisioned toolchain image, one job, 2 CPUs, 2 GiB RAM,
-256 processes and no services, privileged mode, job Docker socket, or host mounts.
+a hard 256-task limit for build UID 10001 and no services, privileged mode, job Docker socket, or host mounts.
 The runner manager alone owns Docker access and its authentication file. Its
 [service](../configs/gitlab-runner/cshell-gitlab-runner.service) adds a 256 MiB
 manager cap. The VM remains the trusted execution boundary; this is not a
@@ -47,10 +47,21 @@ HTTPS plus the needed public build traffic. Runner/job DNS or `extra_hosts`
 must resolve the same certificate-validated private hostname. Never disable TLS
 verification or expose GitLab publicly to make a job connect.
 
+The process bound uses the supported `[runners.docker.ulimit]` `nproc` setting.
+It counts Linux tasks for the real UID, including any other same-UID processes
+on the guest; it is not a per-container cgroup PID quota. Keep manual UID-10001
+test workloads separate from CI runs. The root checkout/artifact helper is not
+subject to this UID limit; it retains the configured CPU/RAM limits. Runner
+19.6 ignores a `pids_limit` key, so the earlier template entry was removed after
+live inspection. Never infer runtime enforcement merely from TOML parsing.
+
 ## Activation and rollback
 
 After connectivity is verified, register the runner and validate the rendered
-configuration. Enable CI for this project only and keep other mirrors unchanged.
+configuration. Use the GitLab UI or the scoped
+[state helper](../scripts/gitlab-runner/set-cshell-runner-state.rb) to pause/resume;
+the helper calls GitLab's update service to notify the runner queue. A direct
+model update alone can leave the work-poll cache unchanged. Enable CI for this project only and keep other mirrors unchanged.
 Publish the application branch upstream, allow the existing mirror worker to
 transfer it, then lint and run the reviewed SHA manually. A mirror branch must
 never receive independent GitLab commits. Verify a successful real job, a
@@ -70,15 +81,48 @@ Monitor VM disk and GitLab artifact storage; no disk quota or independent backup
 is established by an expiration setting. The default GitLab job token reaches
 only its existing allowed projects; do not expand cross-project access.
 
+## Qualification fixture
+
+After a full application pipeline succeeds, run the operator-only
+[failure probe](../configs/gitlab-runner/failure-probe.yml) as a GitLab pipeline
+configuration override against the same reviewed application revision. On the
+qualified GitLab 19.6 installation, an administrator supplies this YAML as
+`content:` to `Ci::CreatePipelineService#execute` through `gitlab-rails runner`;
+this is an internal maintenance interface, not a normal UI/API config field. Set
+`CSHELL_ARTIFACT_JOB_ID` to its successful `linux-regression` job and
+`CSHELL_ARTIFACT_COMMIT` to its full SHA. Do not replace the application's tracked
+CI configuration or create independent commits in its GitLab mirror.
+
+The probe uses its own short-lived job token to download that job's artifact
+archive over verified HTTPS. It checks the aggregate JUnit, package source SHA
+and binary checksum, then confirms the hard `nproc` limit and deliberately exits
+through the report wrapper with an underlying status of 23. Expected acceptance
+is a **failed** pipeline with a retained failed JUnit/log and artifact-verification
+JSON, and no `unexpected-success.txt`. A green result is not acceptance. This
+fixture is a maintenance check, not a recurring application test.
+
 ## Current result
 
-The project-only runner has been created paused and its private configuration
-is staged on the existing VM. The manager remains disabled. CI is enabled only for the cshell project, with
-shared/group runners disabled and keep-latest-artifacts off. A manually queued
-pipeline for the reviewed application branch awaits enrollment/activation.
-Private Tailscale tag enrollment and end-to-end GitLab execution are not yet
-verified. Detailed infrastructure evidence
-and remaining user action belong to Homelab's cshell CI record.
+The project-only runner is active and the manager service is enabled. Private
+Tailscale enrollment and verified HTTPS from guest/helper/build containers pass.
+CI is enabled only for cshell, with shared/group runners disabled and
+keep-latest-artifacts off. Two full application pipelines passed; the second
+followed a clean manager restart and used the corrected hard `nproc` bound.
+Runtime inspection confirmed the intended non-root user, CPU/RAM limits and
+absence of a job Docker socket. Detailed private evidence belongs to Homelab.
+
+Application source `b764b8bf30eeeaefdae2c6e51a94ccf86f547237` passed all three
+aggregate gates (499.9 seconds), 3,950 runtime cases and 113 harness tests with
+one existing platform skip. Successful artifacts expire after seven days.
+The application PR still needs integration before automatic default-branch
+mirror pushes run CI. GitHub Actions and the existing mirror schedule are unchanged.
+
+The separate qualification probe retrieved the successful archive using its own
+short-lived job token, verified source/binary identity, and deliberately failed
+with an underlying exit 23. GitLab retained its failed JUnit/log and verification
+JSON; the following marker step did not execute. All job containers were removed
+and the runner remained online. The expected red qualification pipeline is not
+an application regression.
 
 ## References
 

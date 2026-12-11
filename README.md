@@ -10,7 +10,7 @@ GitLab is deployed with private access, and all 45 approved GitHub repositories
 are mirrored hourly with per-repository jobs and owner-email failure alerts. See [mirroring](docs/mirroring.md),
 [GitLab deployment](docs/gitlab-deployment.md) and [runner pilot](docs/runner-pilot.md).
 
-Supplementary cshell native GitLab CI is being prepared; see the
+Supplementary cshell native GitLab CI is active; see the
 [runner contract and activation status](docs/cshell-runner.md).
 
 ## Start here
