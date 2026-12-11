@@ -73,8 +73,11 @@ only its existing allowed projects; do not expand cross-project access.
 ## Current result
 
 The project-only runner has been created paused and its private configuration
-is staged on the existing VM. The manager remains disabled. Private Tailscale
-tag enrollment and an end-to-end GitLab pipeline are not yet verified. Detailed infrastructure evidence
+is staged on the existing VM. The manager remains disabled. CI is enabled only for the cshell project, with
+shared/group runners disabled and keep-latest-artifacts off. A manually queued
+pipeline for the reviewed application branch awaits enrollment/activation.
+Private Tailscale tag enrollment and end-to-end GitLab execution are not yet
+verified. Detailed infrastructure evidence
 and remaining user action belong to Homelab's cshell CI record.
 
 ## References
