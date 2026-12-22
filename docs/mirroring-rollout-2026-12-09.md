@@ -1,11 +1,11 @@
 # All-repository mirror rollout
 
 December 9, 2026, America/Los_Angeles. The owner approved all 45 reviewed GitHub
-repositories, including the nine README-only repositories. **All 45 are enabled**
+repositories, including the nine README-only repositories. **All 45 were enabled**
 in the existing GitLab VM; no additional VM, memory allocation or network grant
-was needed. Every destination is private and has GitLab CI/shared runners disabled.
+was needed. At deployment every destination was private with CI and shared runners disabled.
 The [service runbook](mirroring.md) owns current operation; the
-[private Homelab deployment map](../../homelab/docs/runbooks/gitlab-mirroring.md)
+[private Homelab deployment map](https://github.com/melliott18/homelab/blob/main/docs/runbooks/gitlab-mirroring.md)
 contains source/destination IDs and infrastructure evidence.
 
 ## Calendar alignment after review
@@ -98,7 +98,7 @@ No LFS/submodules were found in the reviewed histories. Releases/assets, GitHub
 metadata, Pages hosting, external datasets and unpushed local changes remain
 outside scope. GitLab-native CI was not enabled by mirroring.
 
-Code and documentation changes are committed locally on the existing working
-branches, not published. The mirrors of the linked projects therefore contain
-what is on GitHub, not these unpublished working-branch commits. Earlier unrelated
-working-tree edits remain separate.
+The [original rollout](https://github.com/melliott18/git-mirror/pull/1)
+and [calendar follow-up](https://github.com/melliott18/git-mirror/pull/2)
+merged. The [current runbook](mirroring.md) covers later enrollment and
+the project-specific CI exception.

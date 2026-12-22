@@ -1,9 +1,10 @@
 # GitHub mirror expansion assessment
 
-December 9, 2026, America/Los_Angeles. **Review completed; no new mirrors enabled.**
-The existing private pilot remains the only enabled entry and passed a current
-read-only health check. The complete source list, private names and deployed
-capacity observation are in the [private Homelab review](../../homelab/docs/reference/git-mirror-expansion-2026-12-09.md).
+December 9, 2026, America/Los_Angeles. At review time the private pilot
+was the only enabled entry and passed a read-only health check. The
+[subsequent rollout](mirroring-rollout-2026-12-09.md) records the approved
+selection and results. The complete source list, private names and deployed
+capacity observation are in the [private Homelab review](https://github.com/melliott18/homelab/blob/main/docs/reference/git-mirror-expansion-2026-12-09.md).
 The [worker runbook](mirroring.md) owns current application behavior.
 
 ## Findings and proposed scope

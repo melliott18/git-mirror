@@ -1,11 +1,18 @@
 # GitHub mirroring
 
-The owner approved all 45 repositories in the December 9 inventory, including
-nine README-only repositories. GitHub remains authoritative for mirrors;
-GitLab-only projects belong outside `github-mirrors/<owner>/<repository>`.
-Selection is explicit: future repositories are not automatically enrolled.
+The worker mirrors **46 explicitly approved repositories** from GitHub to
+private GitLab projects. The [December 9 rollout](mirroring-rollout-2026-12-09.md)
+covered 45 repositories. A separate approval on December 12 brought the
+selection to 46.
 
-The [private Homelab deployment record](../../homelab/docs/runbooks/gitlab-mirroring.md)
+GitHub is authoritative for each mirror. Push changes there first.
+Keep GitLab-only projects outside `github-mirrors/<owner>/<repository>`.
+The worker has no automatic discovery or enrollment step. Adding a source
+requires a reviewed mapping and a dedicated key pair for each side. The
+[example configuration](../configs/mirror/config.example.json) shows a
+disabled entry. Keep the actual selection outside Git.
+
+The [private Homelab deployment record](https://github.com/melliott18/homelab/blob/main/docs/runbooks/gitlab-mirroring.md)
 owns deployed names, IDs and infrastructure evidence. Git Mirror owns the code
 and policy here. The [expansion assessment](mirror-expansion-2026-12-09.md) records
 the inventory and excludes release assets, metadata, external datasets and Pages
@@ -29,8 +36,8 @@ start a catch-up batch at boot.
 Only the batch starts at `:00`; later repositories follow in sequence. The worker's
 global transfer lock also prevents overlap with a manual repository job.
 
-- All 45 repositories: due every hour, thirty-minute service deadline,
-  25-minute Git-command timeouts and a two-hour stale-success threshold.
+- Every enabled repository gets the same hourly schedule, thirty-minute
+  service deadline, 25-minute Git command timeout and two-hour freshness limit.
   There are no repository-specific schedule or timeout exceptions.
   The shared timeout allows slow transfers and cache rebuilds within one budget.
 - Each job retains half-core CPU quota, 512 MiB memory, 64 tasks and low I/O
@@ -40,7 +47,8 @@ global transfer lock also prevents overlap with a manual repository job.
   not GitLab's separate Gitaly/database services or the whole VM.
 
 The dispatcher has its own systemd state directory and enabled timer; after guest
-startup it waits for the next top-of-hour batch. A physical-host boot remains a separate validation.
+startup it waits for the next top-of-hour batch. GitLab and the timers
+returned after the [December 21 reboot](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-21-x570-board-reboot.md).
 The old whole-batch timer is disabled. Old deployed files are retained only for
 rollback with their matching older worker, not as an alternate current scheduler.
 
@@ -57,8 +65,10 @@ private selection live under root-owned `/etc/git-mirror`, readable only by the
 worker group. The owner's broad GitHub credential stays on the Mac. Temporary
 administrator setup tokens must be revoked after provisioning and verification.
 
-Every destination is private, with CI and shared runners disabled. All branches
-have protection allowing their mirror key to push and disallowing forced pushes.
+Every destination is private. CI is disabled by default. The documented
+exception is [cshell](cshell-runner.md), which uses a dedicated project
+runner and internal HTTPS. Shared runners remain disabled. Branch protection
+allows the matching mirror key to push and disallows forced updates.
 Provisioning preserves the source default branch, including `master` where used.
 Source IDs, URLs and destinations are bound in local state; changing a binding
 requires reconciliation. The worker cannot create or delete destination projects.
@@ -75,6 +85,34 @@ continues to refuse LFS pointers until separate object transfer and fresh-checko
 validation are implemented. Copied submodule URLs would retain their upstream
 locations; dependencies are not automatically enrolled. Periodic polling can miss
 history removed between observations and is not a complete GitHub event archive.
+
+## Review stale destination refs
+
+A branch or tag that exists only on GitLab makes the worker report
+`stale_destination_refs_require_review` **before pushing anything for
+that repository**. This can hold back an unrelated update to its default
+branch. The dispatcher continues with the other repositories. A freshness
+alert instead measures time since the last successful sync.
+
+1. Check the failed service and its status file using the [operating
+   checks](#operation-and-rollback). Verify the configured source and
+   destination and confirm that both sides are reachable with the intended
+   credentials. Compare the full advertised branch and tag names and object
+   IDs on each side. A failed fetch gives no basis for removing a ref.
+2. For each destination-only ref, check for an upstream deletion or rename,
+   an access change, or history that is still needed. Preserve any unique
+   history before considering removal. Keep names and evidence private.
+3. Obtain approval for the exact remediation. Recheck both sides and the
+   expected object ID immediately before any change. Stop if they differ.
+   Do not enable automatic pruning, force updates or blanket deletion.
+4. Let the next batch run or use the controlled retry below. Verify matching
+   branch and tag IDs, a fresh successful result and healthy monitoring.
+   Check that the dispatch timer is still enabled. Record any unresolved
+   differences in the private operations record.
+
+A rejected branch rewrite or retag also needs review. The worker uses an
+atomic push, so a rejection prevents partial publication. Do not write an
+independent commit on a mirror to resolve a difference.
 
 ## Failure alerts
 
