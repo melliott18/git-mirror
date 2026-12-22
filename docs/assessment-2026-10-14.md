@@ -1,5 +1,9 @@
 # Capacity and CI assessment
 
+This is the original planning snapshot. See the [sizing recheck](gitlab-sizing-2026-10-14.md),
+[completed runner pilot](runner-pilot.md) and [GitLab deployment](gitlab-deployment.md)
+for subsequent decisions and results.
+
 October 14, 2026. Recommendation: start with a private TypeScript CI pilot on one
 small GitHub runner VM, then introduce GitLab and native GitLab CI incrementally.
 Current measured headroom is sufficient for a small trial, but existing workload

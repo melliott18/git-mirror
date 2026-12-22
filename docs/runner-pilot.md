@@ -1,57 +1,40 @@
 # GitHub runner pilot
 
-October 14, 2026. The owner selected the GitHub runner before GitLab, using the
-private TypeScript repository identified in Homelab. The dedicated runner is now
-online; GitLab, mirroring, and native GitLab CI remain planned.
-
-## Deployed allocation
-
-- Ubuntu 24.04 VM, 2 vCPU, 4 GiB RAM, 60 GiB virtual disk, one trusted job at a time.
-- Repository-scoped GitHub registration and explicit pilot labels.
-- Non-administrative job account; separate network blocking guest access to the
-  host and private networks, while allowing public web/package traffic.
-- Lower CPU priority, a 3 GiB runner-service memory cap, and a host guard that
-  stops the runner VM when host MemAvailable falls below 6 GiB.
-- Guarded manual startup requires at least 10 GiB host MemAvailable. VM and network
-  autostart remain disabled until peak workload budgets are settled.
-
-The existing VM/container limits were preserved. The preceding sampled 24-hour
-minimum available memory was 23.35 GiB; the short deployment/job sample stayed
-above 20 GiB. These measurements support this pilot, not an always-on combined
-GitLab/runner budget or a guarantee against every rapid load spike.
+The private pilot workflow merged on October 14, 2026. Its first push to
+the default branch passed on the registered local runner. GitHub job
+metadata confirmed both the runner and merge revision. The
+[private validation record](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-10-14-github-runner.md)
+holds the workflow identity and verification details.
 
 ## Validation and scope
 
-The quality command passed on the local runner: lint, type checking, 11 unit tests,
-and build. A deliberate failing test produced a failed GitHub job. The first job
-identified missing `libatomic1`; provisioning now includes it. VM stop/start and
-runner reconnection and a clean post-restart job succeeded; network denial checks
-also passed after restart.
-The pilot workflow is in a reviewable PR; default-branch cutover awaits merging.
+The pilot retained the existing quality checks and tool versions. A
+deliberately failing test produced a failed GitHub job. The first run exposed
+a missing dependency, `libatomic1`, which the installation now includes.
+The runner reconnected after its VM restarted. A clean job and checks of
+network restrictions passed afterward.
 
-Existing Node/pnpm versions and quality checks are retained. The workflow uses
-local package storage instead of GitHub's cache service and does not persist
-checkout credentials. It accepts only private, same-repository code. This
-persistent runner is not approved for public or fork contributions.
+The pilot uses local package storage and disables checkout credential
+persistence. GitHub still schedules jobs, records checks and stores logs.
+The persistent runner is limited to trusted source. Keep unreviewed fork
+contributions off this VM.
 
-GitHub still provides scheduling, checks and logs. This step moves compute to the
-homelab; it does not create an offline CI coordinator. GitLab CI is a later step.
-The VM is disposable, has no independent backup, and its disk/cache use must be
-monitored. No GitLab-only source code is stored on it as an authoritative copy.
+## Startup and recovery
 
-## Operational ownership
+Homelab verified a [guarded start on December 9](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-09-selected-workloads.md),
+then enabled [guarded startup at host boot](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-17-vm-autostart.md)
+on December 17. The host service checks available memory, the memory
+guard and the firewall before starting the network and VM. Keep native
+guest autostart disabled to preserve those checks.
 
-[Homelab's private runbook](https://github.com/melliott18/homelab)
-owns exact host addresses, VM identity, network/guard configuration, access,
-maintenance and rollback. The sibling checkout's `docs/runbooks/github-runner.md`
-is available locally; new documentation remains on working branches until
-published. Its `docs/logs/2026-10-14-github-runner.md` holds detailed validation and
-private workflow links. Homelab's operational issue owns remaining task status.
+The [December 21 host reboot](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-21-x570-board-reboot.md)
+restored both GitHub runner listeners. Check each registration for active
+work before stopping the shared VM. A listening runner alone does not
+establish that a new workflow passed.
 
-This repository keeps the reusable [runner service limits](../configs/github-runner/resources.conf).
-Install the drop-in for the registered runner's actual service name inside its VM;
-do not apply it to a physical-host service. Private repository identities, runner
-authentication files and raw outputs remain outside this public repository.
-
-Next: merge the validated pilot workflow, observe normal usage, settle other
-workloads' peak memory budgets, then decide GitLab sizing/access and backup scope.
+Use the [private runner runbook](https://github.com/melliott18/homelab/blob/main/docs/runbooks/github-runner.md)
+for access, admission limits, maintenance and rollback. Apply the
+[runner service limits](../configs/github-runner/resources.conf) to the
+registered service inside its guest. Monitor disk and cache growth and
+protect registration credentials separately. Independent recovery remains
+unverified.
