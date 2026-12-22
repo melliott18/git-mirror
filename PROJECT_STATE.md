@@ -1,6 +1,15 @@
 # Project state
 
-December 21. The [cshell runner](docs/cshell-runner.md#internal-https)
+December 21, 2026. Homelab enabled guarded autostart for the
+[cshell test VM](docs/cshell-runner.md#runner-availability) and started it
+through the same service. The runner reconnected to GitLab. A temporary
+container using the job image reached GitLab over verified HTTPS. All six
+restricted paths remained blocked. This check did not run a new pipeline or
+reboot the physical host. Confirm runner availability after the next host boot.
+The [private runbook](../homelab/docs/runbooks/cshell-ci.md) update depends
+on Homelab's local `feature/cshell-production` branch.
+
+Earlier December 21. The [cshell runner](docs/cshell-runner.md#internal-https)
 reaches GitLab over internal HTTPS. A full main pipeline passed with the
 runner VPN stopped. After its retirement, a cold start confirmed automatic
 runner reconnection and certificate validation. The VM was returned to its

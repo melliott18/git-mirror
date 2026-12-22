@@ -6,6 +6,19 @@ packaging under [CSH-146](https://github.com/melliott18/cshell/issues/310).
 Homelab owns the test VM, private connectivity and network restrictions. Existing
 GitHub Actions are retained, including macOS and extended qualification jobs.
 
+## Runner availability
+
+The test VM hosts the only cshell project runner. At host boot, Homelab's
+startup service checks available memory, networking and firewall rules before
+starting the VM. The guest then starts `cshell-gitlab-runner.service`, which
+connects to GitLab over [internal HTTPS](#internal-https).
+
+An eligible push can create a pipeline after the [hourly mirror](mirroring.md)
+updates GitLab. A push cannot wake a stopped VM. If a job stays pending,
+check the runner in GitLab. For a stopped test VM, follow the
+[private startup procedure](../../homelab/docs/runbooks/cshell-ci.md).
+Keep CI jobs and runner credentials off the production VM.
+
 ## Execution contract
 
 Use a project runner assigned only to the cshell mirror, locked, protected,
@@ -130,7 +143,8 @@ matched the earlier successful run on that commit. The helper and build
 containers used the internal address with the original HTTPS hostname.
 After removing the runner's Tailscale enrollment and client, a cold start
 verified automatic reconnection and a successful container HTTPS check.
-The runner VM returned to its original powered-off state.
+The runner VM returned to its original powered-off state at the end of that
+check. See [runner availability](#runner-availability) for the current policy.
 
 ## December 11 qualification
 
