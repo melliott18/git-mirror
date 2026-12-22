@@ -1,27 +1,28 @@
 # Git Mirror
 
-Plan and operate a private, locally hosted GitLab server that mirrors selected
-GitHub repositories and hosts GitLab-only code, with local CI runners for testing.
-GitHub remains authoritative for mirrored repositories. GitLab-only repositories
-have no automatic outbound mirror to GitHub.
+Git Mirror copies **46 approved GitHub repositories** to private GitLab
+projects. Push reviewed changes to GitHub. At the top of every hour,
+one [mirror batch](docs/mirroring.md) processes the selection in sequence.
+New repositories require explicit enrollment. GitLab-only projects stay
+outside the mirror namespace and have no automatic outbound copy.
 
-Status: the first isolated GitHub runner VM is deployed for a private CI pilot.
-GitLab is deployed with private access, and all 45 approved GitHub repositories
-are mirrored hourly with per-repository jobs and owner-email failure alerts. See [mirroring](docs/mirroring.md),
-[GitLab deployment](docs/gitlab-deployment.md) and [runner pilot](docs/runner-pilot.md).
+[GitHub Actions](docs/runner-pilot.md) runs trusted jobs on a separate
+runner VM. GitLab CI is disabled on mirrors by default. The
+[cshell project runner](docs/cshell-runner.md) is the exception.
 
-Supplementary cshell native GitLab CI is active; see the
-[runner contract and activation status](docs/cshell-runner.md).
+If a push has not appeared in GitLab, check the last successful sync.
+Deleting a branch upstream can block updates to that entire project.
+Follow the [stale ref procedure](docs/mirroring.md#review-stale-destination-refs)
+before changing a destination.
 
 ## Start here
 
 - [Shared project registry](https://github.com/melliott18/homelab/blob/main/docs/reference/projects.md) and
-  [workflow](https://github.com/melliott18/homelab/blob/main/docs/reference/project-workflow.md): ownership, context
-  lookup and handoffs (private Homelab checkout required).
-- [Project state](PROJECT_STATE.md): current findings and next steps.
-- [Mirroring and CI plan](docs/plan.md): scope, architecture, policy, and rollout.
-- [Capacity and CI assessment](docs/assessment-2026-10-14.md): VM sizing and pilot selection.
-- [Agent guide](AGENTS.md): maintenance and cross-project responsibilities.
+  [workflow](https://github.com/melliott18/homelab/blob/main/docs/reference/project-workflow.md) cover ownership and handoffs. Private Homelab access is required.
+- [Project state](PROJECT_STATE.md) lists recent checks and remaining work.
+- [Mirroring and CI plan](docs/plan.md) describes scope, topology and rollout.
+- [GitLab deployment](docs/gitlab-deployment.md) covers configuration, backups and recovery.
+- [Agent guide](AGENTS.md) explains maintenance and cross-project responsibilities.
 - [Decisions](docs/decisions/README.md) and [results](docs/logs/README.md).
 
 ## Related project

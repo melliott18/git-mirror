@@ -10,9 +10,9 @@ this initial deployment; vCPUs share the current host CPU.
 
 Homelab owns infrastructure and live task status:
 [homelab#51](https://github.com/melliott18/homelab/issues/51),
-[private runbook](../../homelab/docs/runbooks/gitlab.md), and
-[private deployment record](../../homelab/docs/logs/2026-12-09-gitlab.md).
-Sibling links require the private checkout. Git Mirror owns the application
+[private runbook](https://github.com/melliott18/homelab/blob/main/docs/runbooks/gitlab.md), and
+[private deployment record](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-09-gitlab.md).
+These links require private repository access. Git Mirror owns the application
 configuration below. Neither project is a submodule of the other.
 
 ## Configuration
@@ -37,8 +37,13 @@ configuration below. Neither project is a submodule of the other.
   group using a dedicated GitLab tag and preserves existing server grants.
 - SMTP is not configured; email invitations and password recovery are not
   validated. Establish owner access through the initial administrator account.
-- The [45-repository mirror service](mirroring.md) now runs in this VM. Native GitLab Runner
-  remains follow-up; existing GitHub CI remains in its separate runner VM.
+- The [mirror service](mirroring.md) runs in the GitLab VM. CI jobs run
+  in separate guests. See the [GitHub runner](runner-pilot.md) and the
+  [cshell GitLab runner](cshell-runner.md).
+- The [internal CI link](cshell-runner.md#internal-https) uses a separate
+  HTTPS listener for the runner. Both access paths reach the same
+  loopback application endpoint. Preserve the external URL and remote
+  access when maintaining the internal listener.
 
 Use `gitlab-ctl reconfigure` after reviewing changes to `gitlab.rb`.
 The installed GitLab version uses nested `gitlab_rails['nginx']` settings.
@@ -95,7 +100,10 @@ temporary test credentials were revoked. On December 9 the owner reported skippi
 changing the root password, completing deployment acceptance (homelab#51).
 This is owner-reported completion; the new password was not collected. Follow
 the private runbook for access; credentials and private host addresses stay private.
-Physical-host reboot recovery and full backup restoration are separate from a successful guest restart.
+The [December 21 host reboot](https://github.com/melliott18/homelab/blob/main/docs/logs/2026-12-21-x570-board-reboot.md)
+restored GitLab readiness and timers. The internal CI link was added later.
+Verify that path after the next host boot. Full backup restoration remains
+untested.
 
 ## Upstream references
 

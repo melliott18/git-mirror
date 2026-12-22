@@ -1,135 +1,78 @@
 # Git mirroring and local CI plan
 
-December 9 owner revision: use hourly mirroring for all 45 repos, with no
-repository-specific schedule or timeout exceptions. The [service runbook](mirroring.md)
-owns the current policy; earlier rollout intervals below are historical.
-
-December 9 rollout: the owner accepted all 45 repos and the
-[full deployment](mirroring-rollout-2026-12-09.md) now uses per-repository jobs,
-bounded serial dispatch and verified owner-email failure/recovery alerts.
-All reviewed repos, including README-only projects, are enabled. Earlier
-assessment/proposal snapshots below are historical; current policy is in
-the [service runbook](mirroring.md).
-
-December 9 expansion assessment: the [completed owner inventory](mirror-expansion-2026-12-09.md)
-records 45 repos, proposed inclusion/exceptions, large imports and metadata gaps.
-No additional mirror is enabled; per-repository time budgets/health alert wiring
-are the next application changes before bulk rollout.
-
-December 9 mirroring update: the first explicit private pilot is deployed on a
-five-minute timer; see [implemented policy and evidence](mirroring.md). The
-worker copies branches/tags conservatively and stops for LFS setup if detected.
-Owner-wide discovery, additional repositories and native GitLab CI remain future
-stages. Earlier deployment/planning snapshots follow.
-
-December 9 implementation update: the GitLab VM is provisioned and GitLab CE
-is installed with verified owner-only Tailscale HTTPS/SSH access. The owner reports completing first
-login and changing the root password; see [deployment and recovery](gitlab-deployment.md) and
-the private Homelab runbook. Mirroring and native GitLab CI are not enabled by this deployment.
-Older sizing recommendations below are superseded by the deployed configuration.
-
-Planning baseline: October 14, 2026. The initial read-only assessment is complete.
-The owner then selected the GitHub runner VM and private CI pilot; see
-[deployment status](runner-pilot.md). GitLab and native GitLab CI remain proposed.
+The [project state](../PROJECT_STATE.md) records the latest checks.
+The [service runbook](mirroring.md) defines the deployed selection,
+schedule, retry procedure and alert behavior.
 
 ## Outcomes
 
-1. Keep a private homelab copy of code pushed to selected GitHub repositories,
-   including new repositories within configured owner scope unless excluded.
-2. Host private GitLab-only repositories without publishing them to GitHub.
-3. Run CI locally for private projects without a provider's monthly compute-minute
-   ceiling, while preserving useful existing GitHub pull-request checks.
-4. Recover repository data, configuration, and credentials after a service or host
-   failure, with tested backups independent of the host's physical disk.
-
-Local commits become eligible for mirroring only after a push to GitHub. Mirroring
-copies original Git objects and commit IDs; it does not create duplicate commits.
+1. Mirror branches, tags and reachable Git history from explicitly selected
+   GitHub repositories to private GitLab projects.
+2. Host GitLab-only repositories separately, with no automatic publication
+   to GitHub.
+3. Run trusted jobs locally and preserve existing GitHub pull request checks.
+4. Establish independent recovery for repositories, application state,
+   configuration and credentials. A complete restore remains unverified.
 
 ## Ownership and topology
 
-| Component | Responsibility | Project owner |
-| --- | --- | --- |
-| Physical host, KVM/libvirt, VM disks/network, power policy | Stable infrastructure and capacity | Homelab |
-| `gitlab-01` VM | GitLab Linux package, repositories, database, CI coordination, artifacts | Homelab provisions; Git Mirror configures service |
-| Mirror service in GitLab VM | Outbound GitHub discovery/fetch and scoped local pushes | Git Mirror |
-| `ci-github-01` VM | Existing GitHub Actions jobs | Homelab provisions; Git Mirror configures runner |
-| `ci-gitlab-01` VM | Native GitLab jobs | Homelab provisions; Git Mirror configures runner |
-| Independent backup destination | Storage and access outside the GitLab host disk | Homelab |
-| GitLab backup/restore and CI retention | Application-consistent recovery and bounded disk use | Git Mirror |
+| Component | Operating responsibility |
+| --- | --- |
+| Host, virtualization, networking, power and shared capacity | Homelab provisions and monitors the infrastructure. |
+| Private GitLab VM | Git Mirror maintains GitLab, its database, CI coordination and artifacts. |
+| Mirror worker in the GitLab VM | Git Mirror maintains explicit source mappings and scoped transfers. |
+| GitHub Actions runner VM | Homelab controls guest startup. Git Mirror owns the runner configuration. |
+| cshell test VM | Homelab controls startup and network access. Git Mirror maintains the dedicated project runner. |
+| Independent recovery | Homelab owns storage placement. Git Mirror owns exports, retention and restore tests. |
 
-Provision incrementally after the [capacity assessment](assessment-2026-10-14.md).
-Runner VMs are not assumed to have dedicated physical CPU cores. The Pi retains
-its NAS role. Keep GitLab outside the experimental Kubernetes cluster.
-
-Use a private HTTPS hostname and controlled LAN/VPN access. The mirror worker and
-GitHub runner make outbound connections; public ingress is not required for the
-polling design. Define and verify IPv4/IPv6 and guest-to-host access rules during
-deployment instead of assuming that NAT or Tailscale alone isolates jobs.
+The [October assessment](assessment-2026-10-14.md) and
+[sizing recheck](gitlab-sizing-2026-10-14.md) describe the original proposals.
+The [December deployment](gitlab-deployment.md) superseded those budgets.
+A general-purpose GitLab runner would require its own sizing and trust review.
 
 ## Mirroring policy
 
-GitHub is authoritative for `github-mirrors/<owner>/<repository>`. Ordinary users
-do not push independent changes to those destinations. GitLab-only projects use a
-separate namespace and never enter the worker's destination scope.
+Push reviewed branches to GitHub. The worker copies branch and tag object
+IDs from the approved source into `github-mirrors/<owner>/<repository>`.
+Only configured entries participate. A repository inventory can inform a
+review but cannot add a source automatically.
 
-- Begin with one explicit pilot repository. Later discover repositories using
-  paginated API calls within explicitly configured GitHub owners and credentials.
-- Keep repository exceptions, scope, destination mapping, and sync interval in
-  version-controlled configuration. Proposed interval: five minutes.
-- Authenticate with read-only GitHub access and a GitLab identity limited to the
-  mirror namespace. Store secrets outside Git and redact them from logs.
-- Map source repository identity as well as name so renames and transfers need
-  reconciliation rather than creating or deleting arbitrary destinations.
-- Transfer branches and tags with explicit refspecs. Do not blindly copy
-  GitHub-specific pull-request refs or GitLab internal refs with `push --mirror`.
-- Transfer Git LFS objects explicitly and verify a fresh LFS checkout. Discover
-  submodule dependencies separately; copied `.gitmodules` URLs retain their original
-  destinations unless clone configuration provides a deliberate local mapping.
-- Create mirrors private by default. Missing permissions, API errors, deleted
-  sources, and excluded repos must never automatically delete destination projects.
-- Start with branch/tag pruning and destructive ref replacement disabled. Before
-  enabling exact deletion/force-push propagation, decide retention and demonstrate
-  recovery. Until then, surface divergent/stale refs instead of claiming exact sync.
-- Use per-repository locks, bounded retries, last-success timestamps, and alerts
-  for stale mirrors. A failed source fetch must not trigger destination pruning.
+For a new source, review the destination, default branch, credentials,
+reachable history, import size and any dependencies. Use separate scoped
+keys, pin SSH identities and confirm that the private destination accepts
+only the intended updates. Record the actual mapping privately. Verify
+the source and destination refs, a fresh clone and the next scheduled run.
 
-GitHub issues, PR discussions, release assets, Actions artifacts, and settings are
-not Git objects and are outside the first rollout. A wiki is a separate Git
-repository. Decide metadata archival separately. Periodic branch-tip polling can
-miss commits whose only references were deleted or force-rewritten between polls;
-this is a mirror of observed reachable history, not a complete GitHub event archive.
+The worker rejects Git LFS pointers until a separate object transfer and
+checkout test are available. Check submodule dependencies individually.
+GitHub issues, review history, release assets, Actions artifacts and
+settings need separate archival decisions. A wiki has its own repository.
 
-GitLab's built-in pull mirroring requires Premium/Ultimate, so the free design
-uses an external scheduled worker. Built-in pull mirroring also has its own
-deletion and scheduling semantics; do not assume it is interchangeable.
+The hourly worker never prunes destination refs. Review [destination-only
+refs](mirroring.md#review-stale-destination-refs), divergent branches and
+changed tags before attempting a correction. Polling can miss history
+removed between batches, even when every scheduled check passes.
 
 ## Local CI
 
 ### Existing GitHub workflows
 
-Use local GitHub Actions runners to retain GitHub triggers, PR checks, and results
-while moving compute to the homelab. Audit every job's `runs-on`, tools, services,
-actions, secrets, artifact/cache use, OS matrix, and permissions before changing
-runner selection. GitHub-hosted images include tools a new VM will not have.
-
-Personal-account repository runners are registered per repository; organization
-runners can serve permitted organization repositories. Do not assume a single
-personal-account registration covers every repository. Start with a pilot-specific
-registration and labels. Local execution still relies on GitHub for scheduling
-and any GitHub-hosted artifacts/caches used by the workflow.
+The [pilot workflow](runner-pilot.md) merged and passed on the local
+runner. GitHub still handles scheduling, checks and results. Before moving
+another job, review its triggers, runner labels, OS, tools, permissions,
+service dependencies, secrets and artifact retention. Validate each
+registration separately and preserve hosted jobs that require a different OS.
 
 ### Native GitLab CI
 
-Use `.gitlab-ci.yml` for GitLab-only projects and projects transitioning to local
-CI coordination. Reuse shared build/test scripts to keep the GitHub and GitLab
-definitions thin. GitLab does not execute `.github/workflows/*.yml` directly.
+The [cshell runner](cshell-runner.md) handles the only CI-enabled mirror.
+Eligible default-branch updates can trigger a pipeline after mirroring.
+Keep CI configuration upstream. Independent commits to a mirror would
+break the one-way update path. GitLab pipeline results do not supply
+GitHub pull request status checks automatically.
 
-Mirror updates can trigger pipelines only when the destination has suitable CI
-configuration and push/pipeline rules. Keep CI configuration upstream or use an
-explicit external configuration; do not add GitLab-only commits to mirror branches.
-Choose one trigger mechanism to avoid duplicate pipelines. Report GitHub PR
-statuses and test synthetic merge commits only through an explicitly designed
-integration; a mirrored branch pipeline does not automatically supply either.
+For future GitLab-only jobs, define the pipeline in the owning project.
+Review triggers and runner access independently of repository enrollment.
 
 ### Execution boundaries
 
@@ -146,37 +89,25 @@ integration; a mirrored branch pipeline does not automatically supply either.
   routine unit tests. Do not run arbitrary repository code on the hypervisor.
 - A Linux VM cannot replace macOS jobs; inventory platform requirements first.
 
-Current official documentation lists GitHub self-hosted execution as free;
-GitHub artifact/cache storage still has allowances. GitLab Self-Managed compute
-quotas are disabled by default. Local capacity, disk retention, and configured
-job timeouts remain real limits. Recheck provider terms before rollout.
-
 ## Backup and availability
 
-Back up GitLab repositories, database, LFS/artifacts as selected, configuration,
-and secrets using supported procedures. Keep an independent encrypted copy and
-test restoration to a separate target using compatible GitLab version/edition.
-Source deletion and force pushes can propagate into mirrors, so mirroring alone
-does not preserve past states. GitLab-only code has no GitHub recovery copy.
-
-Verify service/VM autostart, controlled host reboot, power-loss recovery, private
-access, and failure alerts. Coordinate with Homelab's existing recovery tasks.
-No physical reboot, firmware change, or outage test is part of this assessment.
+The [backup procedure](gitlab-deployment.md#recovery-and-upgrades) creates
+local exports. Verify a recurring independent copy of repository and
+database data, required artifacts, configuration and separately protected
+secrets. Test restoration to a separate target with the matching GitLab
+version and edition. Include a fresh clone, a GitLab-only repository,
+private access, background jobs, scheduler health and runner access in
+the acceptance checks. Coordinate any outage test with Homelab.
 
 ## Rollout and acceptance
 
-| Stage | Work | Acceptance |
-| --- | --- | --- |
-| Planning | Cross-project docs, capacity and workflow inventory | Dated evidence, proposed VM budget, named pilot, open decisions |
-| GitHub runner pilot | Dedicated runner VM; selected trusted workflow | Same tests/check names, known dependencies, bounded cleanup, repeatable clean run; no fork execution |
-| GitLab pilot | Private GitLab VM and one mirror | Branch/tag commit IDs match; LFS/submodule checkout where applicable; retry after outage |
-| Local CI pilot | Translate pilot test job to GitLab | Equivalent tests and reports, deliberate triggers, resource measurements |
-| Recovery | Independent backup and restore; scheduled restart validation | Fresh checkout from restored GitLab; GitLab-only test repository recovered |
-| Expansion | Owner discovery, exceptions, more workflows | Newly eligible repos included, exclusions respected, stale mirrors/runners alerted |
-
-Before provisioning, select source owners/exceptions, private hostname/access,
-credential approach, initial VM budget, backup destination/retention, and the pilot
-trust policy. Before exact mirroring, select ref deletion/force-push policy.
+| Milestone | Evidence and remaining checks |
+| --- | --- |
+| GitHub runner | [Default-branch cutover](runner-pilot.md) passed. Recheck registration health before maintenance. |
+| GitLab | [Deployment](gitlab-deployment.md#acceptance) passed private access and Git checks. |
+| Mirroring | [December 9 rollout](mirroring-rollout-2026-12-09.md) and hourly propagation passed. Use the [current selection](mirroring.md) for operations. |
+| Native CI | [cshell qualification](cshell-runner.md#december-11-qualification) and [internal HTTPS](cshell-runner.md#december-21-internal-network-verification) passed. Verify the new link after the next host boot. |
+| Recovery | Independent recurring backups and a full isolated restore remain open. |
 
 ## Project relationship
 

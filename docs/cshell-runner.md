@@ -16,7 +16,7 @@ connects to GitLab over [internal HTTPS](#internal-https).
 An eligible push can create a pipeline after the [hourly mirror](mirroring.md)
 updates GitLab. A push cannot wake a stopped VM. If a job stays pending,
 check the runner in GitLab. For a stopped test VM, follow the
-[private startup procedure](../../homelab/docs/runbooks/cshell-ci.md).
+[private startup procedure](https://github.com/melliott18/homelab/blob/main/docs/runbooks/cshell-ci.md).
 Keep CI jobs and runner credentials off the production VM.
 
 ## Execution contract
@@ -64,7 +64,7 @@ live inspection. Never infer runtime enforcement merely from TOML parsing.
 ## Internal HTTPS
 
 Keep the existing GitLab HTTPS URL and certificate verification. Use the
-internal IPv4 address from the [private Homelab runbook](../../homelab/docs/runbooks/cshell-ci.md)
+internal IPv4 address from the [private Homelab runbook](https://github.com/melliott18/homelab/blob/main/docs/runbooks/cshell-ci.md)
 for both mappings below. Replace the placeholders outside Git.
 
 - **Manager** — Set `CSHELL_GITLAB_HOST_ENTRY=GITLAB_PRIVATE_HOST:INTERNAL_IPV4`
