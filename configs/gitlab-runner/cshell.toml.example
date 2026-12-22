@@ -1,4 +1,4 @@
-# Render private URL/token outside Git. Install mode 0600, owned by root.
+# Render the private hostname, internal IPv4 and token outside Git. Install mode 0600, owned by root.
 concurrent = 1
 check_interval = 3
 shutdown_timeout = 30
@@ -31,8 +31,8 @@ shutdown_timeout = 30
     security_opt = ["no-new-privileges:true"]
     network_mode = "cshell-ci"
     volumes = []
-    # Add only the private GitLab hostname/IP mapping if MagicDNS is disabled.
-    # extra_hosts = ["GITLAB_PRIVATE_HOST:TAILNET_IPV4"]
+    # Match the manager's CSHELL_GITLAB_HOST_ENTRY for helper and build containers.
+    extra_hosts = ["GITLAB_PRIVATE_HOST:INTERNAL_IPV4"]
     # Runner 19.6 has no Docker pids_limit setting. nproc is a hard per-UID
     # task limit for the unprivileged build user, not a container cgroup limit.
     [runners.docker.ulimit]

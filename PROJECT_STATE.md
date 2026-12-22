@@ -1,5 +1,12 @@
 # Project state
 
+December 21. The [cshell runner](docs/cshell-runner.md#internal-https)
+reaches GitLab over internal HTTPS. A full main pipeline passed with the
+runner VPN stopped. After its retirement, a cold start confirmed automatic
+runner reconnection and certificate validation. The VM was returned to its
+original off state. GitLab retains remote Tailscale access.
+[Private verification record](../homelab/docs/logs/2026-12-21-cshell-internal.md).
+
 December 11: supplementary cshell native GitLab CI is active on its dedicated
 project runner. Private enrollment, real checkout/test/artifact uploads and
 manager restart/reconnection pass. The separate expected-failure probe also
