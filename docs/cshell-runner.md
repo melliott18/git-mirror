@@ -6,6 +6,19 @@ packaging under [CSH-146](https://github.com/melliott18/cshell/issues/310).
 Homelab owns the test VM, private connectivity and network restrictions. Existing
 GitHub Actions are retained, including macOS and extended qualification jobs.
 
+## Runner availability
+
+The test VM hosts the only cshell project runner. At host boot, Homelab's
+startup service checks available memory, networking and firewall rules before
+starting the VM. The guest then starts `cshell-gitlab-runner.service`, which
+connects to GitLab over [internal HTTPS](#internal-https).
+
+An eligible push can create a pipeline after the [hourly mirror](mirroring.md)
+updates GitLab. A push cannot wake a stopped VM. If a job stays pending,
+check the runner in GitLab. For a stopped test VM, follow the
+[private startup procedure](../../homelab/docs/runbooks/cshell-ci.md).
+Keep CI jobs and runner credentials off the production VM.
+
 ## Execution contract
 
 Use a project runner assigned only to the cshell mirror, locked, protected,
@@ -34,18 +47,11 @@ changes; bump the image version in both repos together when changing its contrac
 Pull the matching runner and helper images before using the `never` pull policy.
 
 Credentials must stay in root-owned mode-0600 `/etc/cshell-gitlab-runner/config.toml`.
-Set root-owned `network.env` beside it with
-`CSHELL_GITLAB_HOST_ENTRY=hostname:tailnet-ipv4` for manager DNS.
-Create an authentication token through GitLab's current project-runner workflow,
-not a legacy registration token. Start with the runner paused and the service
-disabled until private HTTPS and job network restrictions have been verified.
+For a new runner, obtain the authentication token through GitLab's project-runner
+workflow. Start with the runner paused and the service disabled until private
+HTTPS and job network restrictions have been verified.
 Do not store a GitLab admin token, GitHub key, maintenance SSH key or Tailscale
 authentication key in a job environment or container mount.
-
-Homelab must supply the `cshell-ci` Docker network and allow only private GitLab
-HTTPS plus the needed public build traffic. Runner/job DNS or `extra_hosts`
-must resolve the same certificate-validated private hostname. Never disable TLS
-verification or expose GitLab publicly to make a job connect.
 
 The process bound uses the supported `[runners.docker.ulimit]` `nproc` setting.
 It counts Linux tasks for the real UID, including any other same-UID processes
@@ -54,6 +60,34 @@ test workloads separate from CI runs. The root checkout/artifact helper is not
 subject to this UID limit; it retains the configured CPU/RAM limits. Runner
 19.6 ignores a `pids_limit` key, so the earlier template entry was removed after
 live inspection. Never infer runtime enforcement merely from TOML parsing.
+
+## Internal HTTPS
+
+Keep the existing GitLab HTTPS URL and certificate verification. Use the
+internal IPv4 address from the [private Homelab runbook](../../homelab/docs/runbooks/cshell-ci.md)
+for both mappings below. Replace the placeholders outside Git.
+
+- **Manager** — Set `CSHELL_GITLAB_HOST_ENTRY=GITLAB_PRIVATE_HOST:INTERNAL_IPV4`
+  in root-owned `/etc/cshell-gitlab-runner/network.env`. The service passes
+  this value to Docker with `--add-host`.
+- **Helper and build containers** — Set
+  `extra_hosts = ["GITLAB_PRIVATE_HOST:INTERNAL_IPV4"]` under `[runners.docker]`
+  in `config.toml`. These containers do not inherit the manager's host mapping.
+
+Homelab restricts the `cshell-ci` Docker network to GitLab HTTPS and the
+required public build traffic. Keep remote access to GitLab over Tailscale.
+Leave GitLab's external URL, runner registration and token unchanged. Never
+expose GitLab publicly or disable TLS verification to make a job connect.
+
+For a migration, pause the runner, let active work finish and stop the manager.
+Apply both mappings and the updated unit, reload systemd and preserve the
+Homelab firewall dependency. With the runner VM disconnected from Tailscale,
+restart the manager and resume the runner. Verify a reviewed pipeline checks
+out the expected commit and uploads its logs, JUnit report and package over the
+internal connection. Check remote GitLab access separately. If verification
+fails, pause and drain the runner, restore the previous mappings, unit and
+Homelab network rules, reconnect and recheck access. Retire the runner VM's
+Tailscale enrollment only after the checks pass.
 
 ## Activation and rollback
 
@@ -101,11 +135,22 @@ is a **failed** pipeline with a retained failed JUnit/log and artifact-verificat
 JSON, and no `unexpected-success.txt`. A green result is not acceptance. This
 fixture is a maintenance check, not a recurring application test.
 
-## Current result
+## December 21 internal network verification
 
-The project-only runner is active and the manager service is enabled. Private
-Tailscale enrollment and verified HTTPS from guest/helper/build containers pass.
-CI is enabled only for cshell, with shared/group runners disabled and
+The main pipeline at `065addb05bf61158c81904d6906f9e8a4b620e01` passed
+with the runner VPN stopped. All three JUnit suites passed. The package
+matched the earlier successful run on that commit. The helper and build
+containers used the internal address with the original HTTPS hostname.
+After removing the runner's Tailscale enrollment and client, a cold start
+verified automatic reconnection and a successful container HTTPS check.
+The runner VM returned to its original powered-off state at the end of that
+check. See [runner availability](#runner-availability) for the current policy.
+
+## December 11 qualification
+
+The initial qualification used Tailscale on the runner VM. The manager service
+was enabled and HTTPS checks passed from the guest, helper and build containers.
+CI was enabled only for cshell, with shared/group runners disabled and
 keep-latest-artifacts off. Two full application pipelines passed; the second
 followed a clean manager restart and used the corrected hard `nproc` bound.
 Runtime inspection confirmed the intended non-root user, CPU/RAM limits and
@@ -114,8 +159,8 @@ absence of a job Docker socket. Detailed private evidence belongs to Homelab.
 Application source `b764b8bf30eeeaefdae2c6e51a94ccf86f547237` passed all three
 aggregate gates (499.9 seconds), 3,950 runtime cases and 113 harness tests with
 one existing platform skip. Successful artifacts expire after seven days.
-The application PR still needs integration before automatic default-branch
-mirror pushes run CI. GitHub Actions and the existing mirror schedule are unchanged.
+The [application integration record](https://github.com/melliott18/cshell/blob/main/docs/tickets/CSH-146-homelab-ci.md)
+documents the subsequent automatic default-branch run.
 
 The separate qualification probe retrieved the successful archive using its own
 short-lived job token, verified source/binary identity, and deliberately failed
