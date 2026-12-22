@@ -21,8 +21,8 @@ The first calendar batch started at 22:00:00 Pacific on December 9 and finished
 at 22:02:03. All 45 repository attempts succeeded. The merged Git Mirror main
 commit `d7702fc` was verified in GitLab after its 22:00:11 success; the companion
 Homelab merge was verified after its 22:02:01 success. Both destination main SHAs
-matched GitHub. This acceptance covers those original PR merges; newly published
-calendar follow-up commits remain eligible for the next scheduled batch.
+matched GitHub. This acceptance covered the original merges. Later
+calendar changes were outside that batch.
 
 ## Schedule revision after rollout
 

@@ -1,11 +1,17 @@
 # Git Mirror agent guide
 
-Read `PROJECT_STATE.md`, `docs/plan.md`, and the current assessment before work.
-GitLab is deployed with private HTTPS/SSH; owner login/password change is complete. Read
-`docs/gitlab-deployment.md` and the private Homelab GitLab runbook before resuming.
-All 45 approved mirrors are enabled; read `docs/mirroring.md` before changing scope.
-The first GitHub runner is deployed; consult the
-private Homelab runbook for current infrastructure and pilot evidence.
+Read `PROJECT_STATE.md`, `docs/plan.md` and the current assessment before
+starting work. Use `docs/logs/README.md` to find dated assessments and
+validation records.
+
+The hourly worker covers 46 explicitly selected repositories. Review
+`docs/mirroring.md` before changing scope or resolving a stale ref. Keep
+GitHub authoritative for mirrors and keep GitLab-only projects separate.
+CI is disabled on mirrors except for the cshell project runner.
+
+For GitLab operations, read `docs/gitlab-deployment.md` and Homelab’s private
+GitLab runbook. For CI, consult `docs/runner-pilot.md` or
+`docs/cshell-runner.md` and the corresponding private startup procedure.
 
 ## Homelab relationship
 

@@ -2,8 +2,7 @@
 
 The worker mirrors **46 explicitly approved repositories** from GitHub to
 private GitLab projects. The [December 9 rollout](mirroring-rollout-2026-12-09.md)
-covered 45 repositories. A separate approval on December 12 brought the
-selection to 46.
+covered 45 repositories. A December 12 addition brought the selection to 46.
 
 GitHub is authoritative for each mirror. Push changes there first.
 Keep GitLab-only projects outside `github-mirrors/<owner>/<repository>`.
@@ -101,7 +100,10 @@ alert instead measures time since the last successful sync.
    IDs on each side. A failed fetch gives no basis for removing a ref.
 2. For each destination-only ref, check for an upstream deletion or rename,
    an access change, or history that is still needed. Preserve any unique
-   history before considering removal. Keep names and evidence private.
+   history before considering removal. Verify that a retired branch tip is
+   reachable in the current upstream history. If it is missing or a tag
+   differs, preserve the destination and investigate. Keep the names and
+   evidence private.
 3. Obtain approval for the exact remediation. Recheck both sides and the
    expected object ID immediately before any change. Stop if they differ.
    Do not enable automatic pruning, force updates or blanket deletion.
@@ -156,11 +158,13 @@ trusted config entry `enabled` to false and stop that repo's unit if necessary.
 Pausing never deletes destination data or revokes unrelated credentials. Planned
 long maintenance needs a targeted, time-limited monitoring silence.
 
-Before a manual retry, pause dispatch and let the current transfer finish, then
-start the selected service and resume dispatch. A concurrent manual transfer
-fails the global lock instead of exceeding concurrency. For rollback, preserve
-projects/caches/config/keys and restore the matching saved worker/units/config.
-Do not reactivate the legacy whole-batch service against the expanded selection.
+For a manual retry, wait for the active batch and transfers to finish.
+Pause the dispatch timer and confirm the dispatcher is idle before
+starting just the affected unit. Restore the timer on success or failure
+and verify the next scheduled time. The global lock rejects concurrent
+transfers. Preserve projects, caches, configuration and keys during rollback.
+Restore the matching worker, units and configuration together. Keep the
+legacy whole-batch service disabled.
 
 The [backup helper](../scripts/gitlab/backup-local.sh) includes protected mirror
 keys/configuration in GitLab configuration exports, and application exports include

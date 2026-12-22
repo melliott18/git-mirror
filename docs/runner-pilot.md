@@ -16,7 +16,7 @@ network restrictions passed afterward.
 
 The pilot uses local package storage and disables checkout credential
 persistence. GitHub still schedules jobs, records checks and stores logs.
-The persistent runner is limited to trusted source. Keep unreviewed fork
+The persistent runner is limited to trusted source. Keep public and fork
 contributions off this VM.
 
 ## Startup and recovery
